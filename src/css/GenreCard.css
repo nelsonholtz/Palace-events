@@ -1,227 +1,138 @@
-.card-buttons-row {
-  display: flex;
-  gap: 12px;
-  margin-top: 12px;
-  flex-wrap: wrap;
-}
-
-.card-btn {
-  min-width: 120px;
-  max-width: 160px;
-  width: 100%;
-  padding: 8px 0;
-  font-size: 14px;
-  border-radius: 6px;
-  border: none;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.2s;
-  box-sizing: border-box;
-  text-align: center;
-}
-
 .genre-card {
-  border: 1px solid rgba(141, 110, 99, 0.2);
-  border-radius: 12px;
-  margin-bottom: 2rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  margin-bottom: 24px;
   overflow: hidden;
-  box-shadow: 0 2px 15px rgba(93, 64, 55, 0.1);
-  transition: all 0.3s ease;
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-}
-
-.genre-card:hover {
-  box-shadow: 0 4px 20px rgba(93, 64, 55, 0.15);
-  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
 }
 
 .genre-header {
-  width: 100%;
-  text-align: left;
-  padding: 1.25rem 1.5rem;
-  border: none;
-  font-weight: 700;
-  cursor: default;
-  font-size: 1.4rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 20px;
   margin: 0;
-  transition: all 0.3s ease;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.genre-header-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.genre-header-count {
+  margin-left: auto;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 2px 10px;
 }
 
 .genre-events {
-  padding: 1.5rem;
-  background: #faf7f5;
+  list-style: none;
+  margin: 0;
+  padding: 8px 20px;
+}
+.genre-events li + li {
+  border-top: 1px solid var(--line);
 }
 
 .event-item {
-  border: 1px solid rgba(141, 110, 99, 0.2);
-  border-radius: 8px;
-  padding: 1.25rem;
-  margin-bottom: 1rem;
   display: flex;
-  justify-content: space-between;
   align-items: flex-start;
-  transition: all 0.3s ease;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
 }
-
-.event-item:hover {
-  background: rgba(255, 255, 255, 0.9);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(93, 64, 55, 0.15);
-  border-color: rgba(141, 110, 99, 0.4);
-}
-
 .event-content {
   flex: 1;
-  padding-right: 1rem;
   min-width: 0;
 }
-
 .event-content h3 {
-  margin: 0 0 0.75rem 0;
-  font-size: 1.2rem;
+  font-size: 18px;
   font-weight: 600;
-  color: #4d3c37;
+  margin: 0 0 6px;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  letter-spacing: 0;
 }
-
-.event-content p {
-  margin: 0.4rem 0;
-  color: #8d6e63;
-  font-size: 0.9rem;
+.event-meta {
+  margin: 4px 0;
+  font-size: 14px;
+  color: var(--muted);
   line-height: 1.4;
 }
-
-.event-content a {
-  color: #d4a5a5;
-  text-decoration: none;
-  font-weight: 500;
-  transition: color 0.2s ease;
+.event-desc {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.55;
 }
-
-.event-content a:hover {
-  color: #5d4037;
-  text-decoration: underline;
+.event-link {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--plum);
 }
 
 .event-actions {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  margin-left: 1rem;
-  min-width: 140px;
+  gap: 8px;
+  min-width: 150px;
   max-width: 160px;
 }
-
-.event-actions button {
-  padding: 0.7rem 1rem;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: 600;
-  transition: all 0.3s ease;
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-  font-size: 0.8rem;
-  max-width: 100%;
-  white-space: nowrap;
-  text-align: center;
-  border: 1px solid rgba(141, 110, 99, 0.2);
-  background: rgba(255, 255, 255, 0.7);
-  color: #5d4037;
+.event-actions > * {
+  width: 100%;
 }
-
 .event-actions .delete-btn {
-  background: rgba(93, 64, 55, 0.1);
-  border: 1px solid rgba(93, 64, 55, 0.3);
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
 }
-
-.event-actions button:hover {
-  background: rgba(255, 255, 255, 0.9);
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(93, 64, 55, 0.15);
-  border-color: rgba(141, 110, 99, 0.4);
-}
-
-/* Delete button hover state */
 .event-actions .delete-btn:hover {
-  background: rgba(93, 64, 55, 0.15);
-  border-color: rgba(93, 64, 55, 0.5);
+  background: #fdecec;
+  color: #8a2f3b;
+  border-color: #f5c9cc;
 }
 
-/* Mobile Responsive */
 @media (max-width: 768px) {
   .genre-header {
-    padding: 1rem 1.25rem;
-    font-size: 1.2rem;
+    padding: 14px 16px;
+    font-size: 20px;
   }
-
   .genre-events {
-    padding: 1rem;
+    padding: 4px 16px;
   }
-
   .event-item {
     flex-direction: column;
-    padding: 1rem;
+    gap: 12px;
   }
-
-  .event-content {
-    padding-right: 0;
-    margin-bottom: 1rem;
-  }
-
   .event-actions {
-    margin-left: 0;
     flex-direction: row;
-    justify-content: center;
-    gap: 0.5rem;
-    width: 100%;
-    min-width: auto;
-    max-width: none;
-  }
-
-  .event-actions button {
-    flex: 1;
-    font-size: 0.75rem;
-    padding: 0.6rem 0.8rem;
+    flex-wrap: wrap;
     min-width: 0;
-  }
-}
-
-@media (max-width: 600px) {
-  .card-buttons-row {
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .card-btn {
-    min-width: 100px;
-    max-width: 100%;
-    font-size: 13px;
-  }
-}
-
-@media (max-width: 480px) {
-  .genre-header {
-    font-size: 1.1rem;
-    padding: 0.875rem 1rem;
-  }
-
-  .event-content h3 {
-    font-size: 1.1rem;
-  }
-
-  .event-actions {
-    flex-direction: column;
-  }
-
-  .event-actions button {
-    font-size: 0.7rem;
+    max-width: none;
     width: 100%;
   }
-}
-
-/* Specific override for Ticketmaster genre */
-.genre-card .event-content h3[style*="color: rgb(248, 242, 233)"] {
-  color: #573596 !important;
-  border-radius: 6px !important;
-  margin: 8px 0 0.75rem 0 !important;
-  font-size: 1.2rem !important;
-  font-weight: 650 !important;
+  .event-actions > * {
+    flex: 1 1 120px;
+  }
 }

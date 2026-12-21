@@ -8,13 +8,11 @@ import {
   serverTimestamp,
 } from "firebase/firestore";
 import { isUserStaff } from "../utils/userRoles";
+import { Icon } from "../components/icons/Icons";
+import { GENRE_ORDER, genreLabel, getGenreColour } from "../utils/eventColours";
 import "../css/CreateEventPage.css";
 
-function parseLocalDateTime(value) {
-  if (!value) return null;
-  const date = new Date(value);
-  return date;
-}
+const parseLocalDateTime = (value) => (value ? new Date(value) : null);
 
 export default function CreateEventPage() {
   const [title, setTitle] = useState("");
@@ -25,23 +23,24 @@ export default function CreateEventPage() {
   const [description, setDescription] = useState("");
   const [link, setLink] = useState("");
   const [loading, setLoading] = useState(false);
-
+  const [error, setError] = useState("");
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
     setLoading(true);
 
     const user = auth.currentUser;
     if (!user) {
-      alert("You must be signed in to create an event");
-      navigate("/login");
+      setError("You must be signed in to create an event.");
+      setLoading(false);
       return;
     }
 
     const staffCheck = await isUserStaff(user.uid);
     if (!staffCheck) {
-      alert("❌ Staff access required! Only staff members can create events.");
+      setError("Only staff members can create events.");
       setLoading(false);
       return;
     }
@@ -50,25 +49,24 @@ export default function CreateEventPage() {
     const endDate = parseLocalDateTime(end);
 
     if (!startDate || !endDate) {
-      alert("Please enter valid start and end dates");
+      setError("Please enter valid start and end dates.");
       setLoading(false);
       return;
     }
-
     if (endDate <= startDate) {
-      alert("End date must be after start date");
+      setError("The end time must be after the start time.");
       setLoading(false);
       return;
     }
 
     const newEvent = {
-      title,
+      title: title.trim(),
       start: Timestamp.fromDate(startDate),
       end: Timestamp.fromDate(endDate),
-      location,
+      location: location.trim(),
       genre,
-      description,
-      link,
+      description: description.trim(),
+      link: link.trim(),
       userId: user.uid,
       createdAt: serverTimestamp(),
     };
@@ -76,125 +74,209 @@ export default function CreateEventPage() {
     try {
       await addDoc(collection(db, "events"), newEvent);
       navigate("/");
-    } catch (error) {
-      console.error("Error saving event:", error);
-      alert("Error saving event. Please try again.");
+    } catch (err) {
+      console.error("Error saving event:", err);
+      setError("Could not save the event. Please try again.");
     } finally {
       setLoading(false);
     }
   };
 
+  const colour = getGenreColour(genre);
+
   return (
-    <div className="create-event-container">
-      <div className="create-event-page">
-        <div className="page-header">
-          <h1>Create New Event</h1>
-          <p>Add a new event to the community calendar</p>
+    <main className="wrap create-event-page">
+      <header className="create-head">
+        <div>
+          <span className="create-kicker">
+            <Icon name="spark" className="icon" /> New event
+          </span>
+          <h1>Create an event</h1>
+          <p className="muted">
+            Add it to the community calendar. Only staff can create events.
+          </p>
+        </div>
+        <button
+          type="button"
+          className="btn-secondary"
+          onClick={() => navigate(-1)}
+        >
+          <Icon name="left" className="icon" /> Back
+        </button>
+      </header>
+
+      <form onSubmit={handleSubmit} className="create-form" noValidate>
+        {error && (
+          <div className="form-error" role="alert">
+            <Icon name="close" className="icon" /> {error}
+          </div>
+        )}
+
+        <div className="field">
+          <label className="field-label" htmlFor="ev-title">
+            Title <span className="req">*</span>
+          </label>
+          <input
+            id="ev-title"
+            type="text"
+            className="field-input"
+            placeholder="e.g. Saturday Art Walk"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            required
+            disabled={loading}
+          />
         </div>
 
-        <form onSubmit={handleSubmit} className="event-form">
-          <div className="form-group">
+        <div className="field-row">
+          <div className="field">
+            <label className="field-label" htmlFor="ev-start">
+              Start <span className="req">*</span>
+            </label>
             <input
-              type="text"
-              placeholder="Event Title *"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="form-input"
+              id="ev-start"
+              type="datetime-local"
+              className="field-input"
+              value={start}
+              onChange={(e) => setStart(e.target.value)}
               required
               disabled={loading}
             />
           </div>
-
-          <div className="form-row">
-            <div className="form-group">
-              <label className="form-label">Start Date & Time *</label>
-              <input
-                type="datetime-local"
-                value={start}
-                onChange={(e) => setStart(e.target.value)}
-                className="form-input"
-                required
-                disabled={loading}
-              />
-            </div>
-
-            <div className="form-group">
-              <label className="form-label">End Date & Time *</label>
-              <input
-                type="datetime-local"
-                value={end}
-                onChange={(e) => setEnd(e.target.value)}
-                className="form-input"
-                required
-                disabled={loading}
-              />
-            </div>
-          </div>
-
-          <div className="form-group">
+          <div className="field">
+            <label className="field-label" htmlFor="ev-end">
+              End <span className="req">*</span>
+            </label>
             <input
-              type="text"
-              placeholder="Location"
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              className="form-input"
+              id="ev-end"
+              type="datetime-local"
+              className="field-input"
+              value={end}
+              onChange={(e) => setEnd(e.target.value)}
+              required
               disabled={loading}
             />
           </div>
+        </div>
 
-          <div className="form-group">
-            <label className="form-label">Event Genre</label>
-            <select
-              value={genre}
-              onChange={(e) => setGenre(e.target.value)}
-              className="form-select"
-              disabled={loading}
-            >
-              <option value="music">Music</option>
-              <option value="performance">Performance</option>
-              <option value="talk">Talk</option>
-              <option value="exhibition">Exhibition</option>
-              <option value="workshop">Workshop</option>
-              <option value="social">Social</option>
-              <option value="other">Other</option>
-            </select>
+        <div className="field">
+          <label className="field-label" htmlFor="ev-location">
+            Location
+          </label>
+          <input
+            id="ev-location"
+            type="text"
+            className="field-input"
+            placeholder="Where should people go?"
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            disabled={loading}
+          />
+        </div>
+
+        <div className="field">
+          <label className="field-label" htmlFor="ev-genre">
+            Genre
+          </label>
+          <div
+            className="genre-picker"
+            role="radiogroup"
+            aria-label="Event genre"
+          >
+            {GENRE_ORDER.map((g) => {
+              const c = getGenreColour(g);
+              const active = genre === g;
+              return (
+                <button
+                  key={g}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  className={`genre-option ${active ? "active" : ""}`}
+                  onClick={() => setGenre(g)}
+                  disabled={loading}
+                  style={
+                    active
+                      ? {
+                          background: c.chipBg,
+                          color: c.chipText,
+                          borderColor: c.border,
+                        }
+                      : undefined
+                  }
+                >
+                  <span
+                    className="genre-option-dot"
+                    style={{ background: c.dot }}
+                  />
+                  {genreLabel(g)}
+                </button>
+              );
+            })}
           </div>
+          <input type="hidden" id="ev-genre" value={genre} readOnly />
+          <span
+            className="genre-preview"
+            style={{ background: colour.chipBg, color: colour.chipText }}
+            aria-hidden="true"
+          >
+            Preview: {genreLabel(genre)}
+          </span>
+        </div>
 
-          <div className="form-group">
-            <label className="form-label">Event Description</label>
-            <textarea
-              placeholder="Describe your event..."
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              className="form-textarea"
-              rows="4"
-              disabled={loading}
-            />
-          </div>
+        <div className="field">
+          <label className="field-label" htmlFor="ev-desc">
+            Description
+          </label>
+          <textarea
+            id="ev-desc"
+            className="field-input field-textarea"
+            placeholder="Tell people what to expect."
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            rows={5}
+            disabled={loading}
+          />
+        </div>
 
-          <div className="form-group">
-            <input
-              type="url"
-              placeholder="Event Link (optional)"
-              value={link}
-              onChange={(e) => setLink(e.target.value)}
-              className="form-input"
-              disabled={loading}
-            />
-          </div>
+        <div className="field">
+          <label className="field-label" htmlFor="ev-link">
+            Link <span className="optional">(optional)</span>
+          </label>
+          <input
+            id="ev-link"
+            type="url"
+            className="field-input"
+            placeholder="https://…"
+            value={link}
+            onChange={(e) => setLink(e.target.value)}
+            disabled={loading}
+          />
+        </div>
 
-          <button type="submit" className="submit-button" disabled={loading}>
+        <div className="form-actions">
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => navigate(-1)}
+            disabled={loading}
+          >
+            Cancel
+          </button>
+          <button type="submit" className="btn-primary" disabled={loading}>
             {loading ? (
               <>
-                <span className="loading-spinner"></span>
-                Creating Event...
+                <span className="spinner" aria-hidden="true" />
+                Creating…
               </>
             ) : (
-              "Create Event"
+              <>
+                <Icon name="plus" className="icon" /> Create event
+              </>
             )}
           </button>
-        </form>
-      </div>
-    </div>
+        </div>
+      </form>
+    </main>
   );
 }

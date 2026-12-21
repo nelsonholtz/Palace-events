@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/authContext";
 import { loginUser, loginWithGoogle } from "../../firebase/auth";
+import { Icon, Flower } from "../icons/Icons";
 import "../../css/AuthForm.css";
 
 const Login = () => {
@@ -18,12 +19,11 @@ const Login = () => {
     e.preventDefault();
     setLoading(true);
     setError("");
-
     try {
-      const userCredential = await loginUser(email, password);
-      setCurrentUser(userCredential.user);
+      const cred = await loginUser(email, password);
+      setCurrentUser(cred.user);
       navigate("/");
-    } catch (error) {
+    } catch {
       setError("Invalid email or password. Please try again.");
     } finally {
       setLoading(false);
@@ -33,12 +33,11 @@ const Login = () => {
   const handleGoogleLogin = async () => {
     setLoading(true);
     setError("");
-
     try {
-      const userCredential = await loginWithGoogle();
-      setCurrentUser(userCredential.user);
+      const cred = await loginWithGoogle();
+      setCurrentUser(cred.user);
       navigate("/");
-    } catch (error) {
+    } catch {
       setError("Google login failed. Please try again.");
     } finally {
       setLoading(false);
@@ -46,70 +45,98 @@ const Login = () => {
   };
 
   return (
-    <div className="auth-form-container">
-      <form
-        className={`auth-form ${loading ? "loading" : ""}`}
-        onSubmit={handleSubmit}
-      >
-        <h2>Welcome Back</h2>
-        <p>Sign in to your Palace Events account</p>
+    <main className="auth-shell">
+      <div className="auth-card">
+        <div className="auth-brand" aria-hidden="true">
+          <Flower className="auth-brand-flower" />
+        </div>
+        <header className="auth-head">
+          <span className="auth-kicker">
+            <Icon name="spark" className="icon" /> Welcome back
+          </span>
+          <h1>Sign in</h1>
+          <p className="muted">Pick up where you left off.</p>
+        </header>
 
-        {error && <div className="error-message">{error}</div>}
+        {error && (
+          <div className="auth-error" role="alert">
+            <Icon name="close" className="icon" /> {error}
+          </div>
+        )}
 
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          autoComplete="email"
-          required
-          disabled={loading}
-          style={{ marginBottom: "1rem" }}
-        />
+        <form onSubmit={handleSubmit} className="auth-form" noValidate>
+          <div className="auth-field">
+            <label htmlFor="login-email">Email</label>
+            <input
+              id="login-email"
+              type="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              required
+              disabled={loading}
+            />
+          </div>
 
-        <div className="password-input-wrapper">
-          <input
-            type={showPassword ? "text" : "password"}
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="current-password"
-            required
-            disabled={loading}
-          />
+          <div className="auth-field">
+            <label htmlFor="login-password">Password</label>
+            <div className="auth-password">
+              <input
+                id="login-password"
+                type={showPassword ? "text" : "password"}
+                placeholder="Your password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                autoComplete="current-password"
+                required
+                disabled={loading}
+              />
+              <button
+                type="button"
+                className="auth-toggle"
+                onClick={() => setShowPassword((v) => !v)}
+                disabled={loading}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+            </div>
+          </div>
+
+          <div className="auth-row">
+            <Link to="/forgot-password" className="auth-link">
+              Forgot password?
+            </Link>
+          </div>
+
           <button
-            type="button"
-            className="toggle-btn"
-            onClick={() => setShowPassword((prev) => !prev)}
+            type="submit"
+            className="btn-primary auth-submit"
             disabled={loading}
           >
-            {showPassword ? "Hide" : "Show"}
+            {loading ? "Signing in…" : "Sign in"}
           </button>
-        </div>
 
-        <button type="submit" disabled={loading}>
-          {loading ? "Signing In..." : "Sign In"}
-        </button>
+          <div className="auth-divider" aria-hidden="true">
+            <span>or</span>
+          </div>
 
-        <button
-          type="button"
-          className="google-btn"
-          onClick={handleGoogleLogin}
-          disabled={loading}
-        >
-          <span>🔍</span>
-          Sign in with Google
-        </button>
+          <button
+            type="button"
+            className="btn-secondary auth-google"
+            onClick={handleGoogleLogin}
+            disabled={loading}
+          >
+            <span aria-hidden="true">G</span> Sign in with Google
+          </button>
+        </form>
 
-        <div className="auth-switch" style={{ marginTop: "1rem" }}>
-          <Link to="/forgot-password">Forgot your password?</Link>
-        </div>
-
-        <div className="auth-switch">
-          Don't have an account? <Link to="/register">Register here</Link>
-        </div>
-      </form>
-    </div>
+        <footer className="auth-foot">
+          Don’t have an account? <Link to="/register">Create one</Link>
+        </footer>
+      </div>
+    </main>
   );
 };
 

@@ -1,11 +1,12 @@
 import React, { useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/authContext";
 import { registerUser } from "../../firebase/auth";
 import { updateProfile } from "firebase/auth";
 import { doc, setDoc } from "firebase/firestore";
 import { db } from "../../firebase/firebase";
-import SimpleModal from "../../components/SimpleModal";
+import SimpleModal from "../SimpleModal";
+import { Icon, Flower } from "../icons/Icons";
 import "../../css/AuthForm.css";
 
 const Register = () => {
@@ -19,12 +20,11 @@ const Register = () => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [staffCode, setStaffCode] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
+  const [showStaffCode, setShowStaffCode] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [showStaffCode, setShowStaffCode] = useState(false);
   const [modalConfig, setModalConfig] = useState({
     isOpen: false,
     title: "",
@@ -32,18 +32,10 @@ const Register = () => {
     buttons: [],
   });
 
-  const showModal = (title, message, buttons = []) => {
-    setModalConfig({
-      isOpen: true,
-      title,
-      message,
-      buttons,
-    });
-  };
-
-  const closeModal = () => {
+  const showModal = (title, message, buttons = []) =>
+    setModalConfig({ isOpen: true, title, message, buttons });
+  const closeModal = () =>
     setModalConfig((prev) => ({ ...prev, isOpen: false }));
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -51,25 +43,24 @@ const Register = () => {
     setError("");
 
     if (password !== confirmPassword) {
-      setError("Passwords do not match!");
+      setError("Passwords do not match.");
       setLoading(false);
       return;
     }
 
     try {
-      const userCredential = await registerUser(email, password);
-      const user = userCredential.user;
-
+      const cred = await registerUser(email, password);
+      const user = cred.user;
       const isStaff = staffCode === "PALACE123";
 
       await updateProfile(user, {
-        displayName: `${firstName} ${lastName}`,
+        displayName: `${firstName} ${lastName}`.trim(),
         photoURL: photoURL || null,
       });
 
       await setDoc(doc(db, "users", user.uid), {
         uid: user.uid,
-        displayName: `${firstName} ${lastName}`,
+        displayName: `${firstName} ${lastName}`.trim(),
         email: user.email,
         photoURL: photoURL || null,
         role: isStaff ? "staff" : "community",
@@ -80,26 +71,25 @@ const Register = () => {
 
       if (isStaff) {
         showModal(
-          "Welcome Staff Member! 🎉",
+          "Welcome, staff member",
           "You can now create and manage events for the community.",
-          [{ label: "Get Started", type: "primary", action: "continue" }]
+          [{ label: "Get started", type: "primary", action: "continue" }],
         );
       } else {
         showModal(
-          "Welcome to the Community! 🎉",
-          "Your account has been created successfully. You can now RSVP to events.",
-          [{ label: "Explore Events", type: "primary", action: "continue" }]
+          "Welcome to the community",
+          "Your account is ready. RSVP to anything that looks good.",
+          [{ label: "Explore events", type: "primary", action: "continue" }],
         );
       }
-    } catch (error) {
-      console.error("Registration error:", error);
-
-      if (error.code === "auth/email-already-in-use") {
-        setError("This email is already registered. Please log in instead.");
-      } else if (error.code === "auth/weak-password") {
-        setError("Password is too weak. Please use at least 6 characters.");
-      } else if (error.code === "auth/invalid-email") {
-        setError("Invalid email address. Please check your email.");
+    } catch (err) {
+      console.error("Registration error:", err);
+      if (err.code === "auth/email-already-in-use") {
+        setError("That email is already registered. Try signing in.");
+      } else if (err.code === "auth/weak-password") {
+        setError("Password is too weak. Use at least 6 characters.");
+      } else if (err.code === "auth/invalid-email") {
+        setError("That email doesn’t look right.");
       } else {
         setError("Registration failed. Please try again.");
       }
@@ -109,7 +99,7 @@ const Register = () => {
   };
 
   return (
-    <div className="auth-form-container">
+    <main className="auth-shell">
       <SimpleModal
         isOpen={modalConfig.isOpen}
         onClose={closeModal}
@@ -118,131 +108,175 @@ const Register = () => {
         buttons={modalConfig.buttons}
         onButtonClick={(action) => {
           closeModal();
-          if (action === "continue") {
-            navigate("/");
-          }
+          if (action === "continue") navigate("/");
         }}
       />
 
-      <form
-        className={`auth-form ${loading ? "loading" : ""}`}
-        onSubmit={handleSubmit}
-      >
-        <h2>Join Our Community</h2>
-        <p>Create your Palace Events account</p>
+      <div className="auth-card auth-card-wide">
+        <div className="auth-brand" aria-hidden="true">
+          <Flower className="auth-brand-flower" />
+        </div>
+        <header className="auth-head">
+          <span className="auth-kicker">
+            <Icon name="spark" className="icon" /> Join us
+          </span>
+          <h1>Create an account</h1>
+          <p className="muted">RSVP to events and keep track of what’s on.</p>
+        </header>
 
-        {error && <div className="error-message">{error}</div>}
+        {error && (
+          <div className="auth-error" role="alert">
+            <Icon name="close" className="icon" /> {error}
+          </div>
+        )}
 
-        <input
-          type="text"
-          placeholder="First Name"
-          value={firstName}
-          onChange={(e) => setFirstName(e.target.value)}
-          required
-          disabled={loading}
-          style={{ marginBottom: "1rem" }}
-        />
+        <form onSubmit={handleSubmit} className="auth-form" noValidate>
+          <div className="auth-field-row">
+            <div className="auth-field">
+              <label htmlFor="reg-first">First name</label>
+              <input
+                id="reg-first"
+                type="text"
+                value={firstName}
+                onChange={(e) => setFirstName(e.target.value)}
+                required
+                disabled={loading}
+                autoComplete="given-name"
+              />
+            </div>
+            <div className="auth-field">
+              <label htmlFor="reg-last">Last name</label>
+              <input
+                id="reg-last"
+                type="text"
+                value={lastName}
+                onChange={(e) => setLastName(e.target.value)}
+                required
+                disabled={loading}
+                autoComplete="family-name"
+              />
+            </div>
+          </div>
 
-        <input
-          type="text"
-          placeholder="Last Name"
-          value={lastName}
-          onChange={(e) => setLastName(e.target.value)}
-          required
-          disabled={loading}
-          style={{ marginBottom: "1rem" }}
-        />
+          <div className="auth-field">
+            <label htmlFor="reg-email">Email</label>
+            <input
+              id="reg-email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              disabled={loading}
+              autoComplete="email"
+            />
+          </div>
 
-        <input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          autoComplete="email"
-          required
-          disabled={loading}
-          style={{ marginBottom: "1rem" }}
-        />
+          <div className="auth-field">
+            <label htmlFor="reg-password">Password</label>
+            <div className="auth-password">
+              <input
+                id="reg-password"
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                disabled={loading}
+                autoComplete="new-password"
+              />
+              <button
+                type="button"
+                className="auth-toggle"
+                onClick={() => setShowPassword((v) => !v)}
+                disabled={loading}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+            </div>
+          </div>
 
-        <div className="password-input-wrapper">
-          <input
-            type={showPassword ? "text" : "password"}
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="new-password"
-            required
-            disabled={loading}
-          />
+          <div className="auth-field">
+            <label htmlFor="reg-confirm">Confirm password</label>
+            <div className="auth-password">
+              <input
+                id="reg-confirm"
+                type={showConfirm ? "text" : "password"}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                required
+                disabled={loading}
+                autoComplete="new-password"
+              />
+              <button
+                type="button"
+                className="auth-toggle"
+                onClick={() => setShowConfirm((v) => !v)}
+                disabled={loading}
+                aria-label={showConfirm ? "Hide password" : "Show password"}
+              >
+                {showConfirm ? "Hide" : "Show"}
+              </button>
+            </div>
+          </div>
+
+          <div className="auth-field">
+            <label htmlFor="reg-photo">
+              Photo URL <span className="optional">(optional)</span>
+            </label>
+            <input
+              id="reg-photo"
+              type="url"
+              placeholder="https://…"
+              value={photoURL}
+              onChange={(e) => setPhotoURL(e.target.value)}
+              disabled={loading}
+            />
+          </div>
+
+          <details className="auth-staff">
+            <summary>I have a staff code</summary>
+            <div className="auth-field">
+              <label htmlFor="reg-staff">Staff code</label>
+              <div className="auth-password">
+                <input
+                  id="reg-staff"
+                  type={showStaffCode ? "text" : "password"}
+                  placeholder="Optional"
+                  value={staffCode}
+                  onChange={(e) => setStaffCode(e.target.value)}
+                  disabled={loading}
+                  autoComplete="off"
+                />
+                <button
+                  type="button"
+                  className="auth-toggle"
+                  onClick={() => setShowStaffCode((v) => !v)}
+                  disabled={loading}
+                  aria-label={showStaffCode ? "Hide code" : "Show code"}
+                >
+                  {showStaffCode ? "Hide" : "Show"}
+                </button>
+              </div>
+              <p className="auth-hint">
+                Staff members can create events for the community.
+              </p>
+            </div>
+          </details>
+
           <button
-            type="button"
-            className="toggle-btn"
-            onClick={() => setShowPassword((prev) => !prev)}
+            type="submit"
+            className="btn-primary auth-submit"
             disabled={loading}
           >
-            {showPassword ? "Hide" : "Show"}
+            {loading ? "Creating account…" : "Create account"}
           </button>
-        </div>
+        </form>
 
-        <div className="password-input-wrapper">
-          <input
-            type={showConfirmPassword ? "text" : "password"}
-            placeholder="Confirm Password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            autoComplete="new-password"
-            required
-            disabled={loading}
-          />
-          <button
-            type="button"
-            className="toggle-btn"
-            onClick={() => setShowConfirmPassword((prev) => !prev)}
-            disabled={loading}
-          >
-            {showConfirmPassword ? "Hide" : "Show"}
-          </button>
-        </div>
-
-        <div className="password-input-wrapper">
-          <input
-            type={showStaffCode ? "text" : "password"}
-            placeholder="Staff Code (optional)"
-            value={staffCode}
-            onChange={(e) => setStaffCode(e.target.value)}
-            disabled={loading}
-          />
-          <button
-            type="button"
-            className="toggle-btn"
-            onClick={() => setShowStaffCode((prev) => !prev)}
-            disabled={loading}
-          >
-            {showStaffCode ? "Hide" : "Show"}
-          </button>
-        </div>
-
-        <div className="staff-code-hint">
-          Enter "PALACE123" to become a staff member and create events
-        </div>
-
-        <input
-          type="url"
-          placeholder="Photo URL (optional)"
-          value={photoURL}
-          onChange={(e) => setPhotoURL(e.target.value)}
-          disabled={loading}
-        />
-
-        <button type="submit" disabled={loading}>
-          {loading ? "Creating Account..." : "Create Account"}
-        </button>
-
-        <div className="auth-switch">
-          Already have an account? <Link to="/login">Sign in here</Link>
-        </div>
-      </form>
-    </div>
+        <footer className="auth-foot">
+          Already have an account? <Link to="/login">Sign in</Link>
+        </footer>
+      </div>
+    </main>
   );
 };
 

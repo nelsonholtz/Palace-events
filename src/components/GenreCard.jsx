@@ -1,9 +1,7 @@
-import React, { useState } from "react";
-import { db } from "../firebase/firebase";
-import { deleteDoc, doc, getDoc } from "firebase/firestore";
+import React from "react";
 import CalendarButton from "./CalendarButton";
 import AttendButton from "./AttendButton";
-import { getGenreColour } from "../utils/eventColours";
+import { getGenreColour, genreLabel } from "../utils/eventColours";
 import "../css/GenreCard.css";
 
 export default function GenreCard({
@@ -13,52 +11,36 @@ export default function GenreCard({
   onEventDeleted,
   showModal,
 }) {
-  const genreColour = getGenreColour(genre);
-
-  const capitalizeGenre = (genre) => {
-    if (!genre || genre === "ticketmaster") return genre;
-    return genre.charAt(0).toUpperCase() + genre.slice(1);
-  };
+  const colour = getGenreColour(genre);
 
   const formatTimeRange = (start, end) => {
     if (!start) return "Time not specified";
-
     const startTime = start.toLocaleTimeString([], {
       hour: "2-digit",
       minute: "2-digit",
     });
-
     if (
       !end ||
       (start.toDateString() === end.toDateString() &&
         start.getTime() === end.getTime())
     ) {
-      return `🕒 ${startTime}`;
+      return startTime;
     }
-
     if (start.toDateString() === end.toDateString()) {
       const endTime = end.toLocaleTimeString([], {
         hour: "2-digit",
         minute: "2-digit",
       });
-      return `🕒 ${startTime} - ${endTime}`;
+      return `${startTime} – ${endTime}`;
     }
-
-    const startDateTime = start.toLocaleString([], {
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-
-    const endDateTime = end.toLocaleString([], {
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-
-    return `🕒 ${startDateTime} - ${endDateTime}`;
+    const fmt = (d) =>
+      d.toLocaleString([], {
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+    return `${fmt(start)} – ${fmt(end)}`;
   };
 
   const handleDelete = async (event) => {
@@ -70,101 +52,85 @@ export default function GenreCard({
         { label: "Cancel", type: "secondary", action: "cancel" },
       ],
       async (action) => {
-        if (action === "delete") {
-          try {
-            console.log("Attempting to delete event:", event.id, event.title);
-            const eventRef = doc(db, "events", event.id);
-
-            await deleteDoc(eventRef);
-            console.log("Event deleted from Firestore");
-
-            const afterDelete = await getDoc(eventRef);
-            if (!afterDelete.exists()) {
-              console.log("Deletion confirmed - event no longer exists");
-
-              if (onEventDeleted) {
-                onEventDeleted();
-              }
-
-              showModal(
-                "Event Deleted",
-                "The event has been successfully deleted.",
-                [{ label: "OK", type: "primary", action: "ok" }]
-              );
-            } else {
-              throw new Error("Event still exists after deletion attempt");
-            }
-          } catch (error) {
-            console.error("Delete error:", error);
-            showModal(
-              "Delete Failed",
-              `Failed to delete event: ${error.message}`,
-              [{ label: "OK", type: "primary", action: "ok" }]
-            );
-          }
+        if (action !== "delete") return;
+        try {
+          const { deleteDoc, doc } = await import("firebase/firestore");
+          const { db } = await import("../firebase/firebase");
+          await deleteDoc(doc(db, "events", event.id));
+          if (onEventDeleted) onEventDeleted();
+          showModal(
+            "Event Deleted",
+            "The event has been successfully deleted.",
+            [{ label: "OK", type: "primary", action: "ok" }],
+          );
+        } catch (error) {
+          showModal(
+            "Delete Failed",
+            `Failed to delete event: ${error.message}`,
+            [{ label: "OK", type: "primary", action: "ok" }],
+          );
         }
-      }
+      },
     );
   };
 
   return (
-    <div
-      className="genre-card"
-      style={{
-        borderLeftColor: genreColour.border,
-        backgroundColor: genreColour.background,
-      }}
-    >
-      <h2
-        className="genre-header"
-        style={{
-          backgroundColor: genreColour.background,
-          color: genreColour.text,
-        }}
-      >
-        {genre === "ticketmaster"
-          ? "🎟️ Ticketmaster Events"
-          : capitalizeGenre(genre)}
+    <section className="genre-card" style={{ borderLeftColor: colour.border }}>
+      <h2 className="genre-header" style={{ color: colour.text }}>
+        <span className="genre-header-dot" style={{ background: colour.dot }} />
+        {genreLabel(genre)}
+        <span className="genre-header-count">{events.length}</span>
       </h2>
 
-      <div className="genre-events">
+      <ul className="genre-events">
         {events.map((event) => (
-          <div key={event.id} className="event-item">
+          <li key={event.id} className="event-item">
             <div className="event-content">
-              <h3 style={{ color: genreColour.text }}>{event.title}</h3>
-              <p>
-                📅 {event.start.toLocaleDateString()}
+              <h3>{event.title}</h3>
+              <p className="event-meta">
+                {event.start?.toLocaleDateString("en-US", {
+                  weekday: "short",
+                  month: "short",
+                  day: "numeric",
+                })}
                 {event.end &&
                   event.end.toDateString() !== event.start.toDateString() &&
-                  ` - ${event.end.toLocaleDateString()}`}
+                  ` – ${event.end.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`}
               </p>
-              <p>{formatTimeRange(event.start, event.end)}</p>
-              <p>📍 {event.location || "No location specified"}</p>
-              {event.description && <p>{event.description}</p>}
+              <p className="event-meta">
+                {formatTimeRange(event.start, event.end)}
+              </p>
+              <p className="event-meta">{event.location || "Location TBD"}</p>
+              {event.description && (
+                <p className="event-desc">{event.description}</p>
+              )}
               {event.link && (
-                <a href={event.link} target="_blank" rel="noopener noreferrer">
-                  🔗 More Info
+                <a
+                  className="event-link"
+                  href={event.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  More info ↗
                 </a>
               )}
             </div>
 
             <div className="event-actions">
-              <div className="card-buttons-row">
-                <AttendButton event={event} user={user} showModal={showModal} />
-                <CalendarButton event={event} />
-                {event.userId === user?.uid && user && (
-                  <button
-                    onClick={() => handleDelete(event)}
-                    className="delete-btn card-btn"
-                  >
-                    🗑️ Delete
-                  </button>
-                )}
-              </div>
+              <AttendButton event={event} user={user} showModal={showModal} />
+              <CalendarButton event={event} />
+              {user && event.userId === user.uid && (
+                <button
+                  onClick={() => handleDelete(event)}
+                  className="delete-btn"
+                >
+                  Delete
+                </button>
+              )}
             </div>
-          </div>
+          </li>
         ))}
-      </div>
-    </div>
+      </ul>
+    </section>
   );
 }

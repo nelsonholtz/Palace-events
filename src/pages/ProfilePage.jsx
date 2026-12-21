@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { auth, db } from "../firebase/firebase";
 import {
@@ -11,6 +11,7 @@ import {
 import { onAuthStateChanged } from "firebase/auth";
 import SimpleModal from "../components/SimpleModal";
 import ProfileEventCard from "../components/ProfileEventCard";
+import { Icon, Flower } from "../components/icons/Icons";
 import "../css/ProfilePage.css";
 
 export default function ProfilePage() {
@@ -23,21 +24,60 @@ export default function ProfilePage() {
     title: "",
     message: "",
     buttons: [],
+    onButtonClick: null,
   });
   const navigate = useNavigate();
 
-  const showModal = (title, message, buttons = []) => {
-    setModalConfig({
-      isOpen: true,
-      title,
-      message,
-      buttons,
-    });
+  const showModal = (title, message, buttons = [], onButtonClick = null) => {
+    setModalConfig({ isOpen: true, title, message, buttons, onButtonClick });
   };
 
-  const closeModal = () => {
+  const closeModal = () =>
     setModalConfig((prev) => ({ ...prev, isOpen: false }));
+
+  const handleModalButtonClick = (action) => {
+    if (modalConfig.onButtonClick) modalConfig.onButtonClick(action);
+    closeModal();
   };
+
+  const fetchUserEvents = useCallback(async (userId) => {
+    try {
+      setLoading(true);
+      const eventsSnap = await getDocs(collection(db, "events"));
+      const attending = [];
+      for (const eventDoc of eventsSnap.docs) {
+        const attendeeRef = doc(db, "events", eventDoc.id, "attendees", userId);
+        const attendeeSnap = await getDoc(attendeeRef);
+        if (attendeeSnap.exists()) {
+          const data = eventDoc.data();
+          attending.push({
+            id: eventDoc.id,
+            ...data,
+            start: data.start?.toDate
+              ? data.start.toDate()
+              : new Date(data.start),
+            end: data.end?.toDate
+              ? data.end.toDate()
+              : data.end
+                ? new Date(data.end)
+                : null,
+            genre: data.genre || "other",
+          });
+        }
+      }
+      attending.sort((a, b) => (a.start || 0) - (b.start || 0));
+      setUserEvents(attending);
+    } catch (error) {
+      console.error("Error fetching user events:", error);
+      showModal(
+        "Error Loading Events",
+        "There was a problem loading your events. Please try again.",
+        [{ label: "OK", type: "primary", action: "ok" }],
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -51,50 +91,11 @@ export default function ProfilePage() {
         navigate("/login");
       }
     });
-
     return () => unsubscribe();
-  }, [navigate]);
+  }, [navigate, fetchUserEvents]);
 
-  const fetchUserEvents = async (userId) => {
-    try {
-      setLoading(true);
-
-      const eventsRef = collection(db, "events");
-      const eventsSnapshot = await getDocs(eventsRef);
-
-      const userAttendingEvents = [];
-
-      for (const eventDoc of eventsSnapshot.docs) {
-        const eventData = eventDoc.data();
-        const attendeeRef = doc(db, "events", eventDoc.id, "attendees", userId);
-        const attendeeSnap = await getDoc(attendeeRef);
-
-        if (attendeeSnap.exists()) {
-          userAttendingEvents.push({
-            id: eventDoc.id,
-            ...eventData,
-            start: eventData.start?.toDate(),
-            end: eventData.end?.toDate(),
-          });
-        }
-      }
-
-      setUserEvents(userAttendingEvents);
-    } catch (error) {
-      console.error("Error fetching user events:", error);
-      showModal(
-        "Error Loading Events",
-        "There was a problem loading your events. Please try again.",
-        [{ label: "OK", type: "primary", action: "ok" }]
-      );
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleRemoveRSVP = async (eventId, eventTitle) => {
+  const handleRemoveRSVP = (eventId, eventTitle) => {
     if (!user) return;
-
     showModal(
       "Remove RSVP",
       `Are you sure you want to remove yourself from "${eventTitle}"?`,
@@ -103,122 +104,150 @@ export default function ProfilePage() {
         { label: "Cancel", type: "secondary", action: "cancel" },
       ],
       async (action) => {
-        if (action === "remove") {
-          try {
-            const attendeeRef = doc(
-              db,
-              "events",
-              eventId,
-              "attendees",
-              user.uid
-            );
-            await deleteDoc(attendeeRef);
-
-            fetchUserEvents(user.uid);
-
-            showModal("RSVP Removed", "You have been removed from the event.", [
-              { label: "OK", type: "primary", action: "ok" },
-            ]);
-          } catch (error) {
-            console.error("Error removing RSVP:", error);
-            showModal(
-              "Remove Failed",
-              "Failed to remove RSVP. Please try again.",
-              [{ label: "OK", type: "primary", action: "ok" }]
-            );
-          }
+        if (action !== "remove") return;
+        try {
+          const attendeeRef = doc(db, "events", eventId, "attendees", user.uid);
+          await deleteDoc(attendeeRef);
+          setUserEvents((prev) => prev.filter((e) => e.id !== eventId));
+          showModal("RSVP Removed", "You have been removed from the event.", [
+            { label: "OK", type: "primary", action: "ok" },
+          ]);
+        } catch (error) {
+          console.error("Error removing RSVP:", error);
+          showModal(
+            "Remove Failed",
+            "Failed to remove RSVP. Please try again.",
+            [{ label: "OK", type: "primary", action: "ok" }],
+          );
         }
-      }
+      },
     );
   };
 
   const toggleEventDetails = (eventId) => {
-    if (expandedEvent === eventId) {
-      setExpandedEvent(null);
-    } else {
-      setExpandedEvent(eventId);
-    }
+    setExpandedEvent((current) => (current === eventId ? null : eventId));
   };
 
   if (loading) {
     return (
-      <div className="profile-container">
-        <div className="profile-loading">Loading your profile...</div>
-      </div>
+      <main className="wrap profile-page">
+        <div className="profile-state" role="status" aria-live="polite">
+          <Flower className="profile-state-flower" />
+          <p>Loading your profile…</p>
+        </div>
+      </main>
     );
   }
 
   if (!user) {
     return (
-      <div className="profile-container">
-        <div className="profile-error">Please log in to view your profile</div>
-      </div>
+      <main className="wrap profile-page">
+        <div className="profile-state" role="alert">
+          <p>Please log in to view your profile.</p>
+          <button className="btn-primary" onClick={() => navigate("/login")}>
+            <Icon name="user" className="icon" /> Sign in
+          </button>
+        </div>
+      </main>
     );
   }
 
+  const displayName = user.displayName || "Neighbor";
+  const initial =
+    displayName.charAt(0).toUpperCase() ||
+    user.email?.charAt(0).toUpperCase() ||
+    "?";
+  const upcoming = userEvents.filter((e) => e.start && e.start >= new Date());
+  const past = userEvents.filter((e) => e.start && e.start < new Date());
+
   return (
-    <div className="profile-container">
+    <main className="wrap profile-page">
       <SimpleModal
         isOpen={modalConfig.isOpen}
         onClose={closeModal}
         title={modalConfig.title}
         message={modalConfig.message}
         buttons={modalConfig.buttons}
-        onButtonClick={closeModal}
+        onButtonClick={handleModalButtonClick}
       />
 
-      <div className="profile-content">
-        {/* User Info Section */}
-        <div className="user-info-card">
-          <div className="user-avatar">
-            {user.photoURL ? (
-              <img src={user.photoURL} alt="Profile" />
-            ) : (
-              <div className="avatar-placeholder">
-                {user.displayName
-                  ? user.displayName.charAt(0).toUpperCase()
-                  : user.email?.charAt(0).toUpperCase()}
-              </div>
-            )}
-          </div>
-          <div className="user-details">
-            <h2>{user.displayName || "User"}</h2>
-            <p className="user-email">{user.email}</p>
-            <p className="events-count">
-              Attending {userEvents.length} event
-              {userEvents.length !== 1 ? "s" : ""}
-            </p>
-          </div>
+      <header className="profile-head">
+        <div>
+          <span className="profile-kicker">
+            <Icon name="spark" className="icon" /> Your account
+          </span>
+          <h1>My profile</h1>
+          <p className="muted">
+            Events you’re attending, and the ones you’ve been to.
+          </p>
         </div>
+        <button className="btn-secondary" onClick={() => navigate("/")}>
+          <Icon name="calendar" className="icon" /> Back to calendar
+        </button>
+      </header>
 
-        <div className="events-section">
-          <h3>My Events</h3>
-
-          {userEvents.length === 0 ? (
-            <div className="no-events">
-              <p>You haven't RSVP'd to any events yet.</p>
-              <button
-                onClick={() => navigate("/")}
-                className="browse-events-button"
-              >
-                Browse Events
-              </button>
-            </div>
+      <section className="identity-card" aria-label="Account details">
+        <div className="identity-avatar" aria-hidden="true">
+          {user.photoURL ? (
+            <img src={user.photoURL} alt="" />
           ) : (
-            <div className="events-grid">
-              {userEvents.map((event) => (
-                <ProfileEventCard
-                  key={event.id}
-                  event={event}
-                  onRemoveRSVP={handleRemoveRSVP}
-                  isExpanded={expandedEvent === event.id}
-                  onToggleDetails={toggleEventDetails}
-                />
-              ))}
-            </div>
+            <span>{initial}</span>
           )}
         </div>
-      </div>
-    </div>
+        <div className="identity-text">
+          <h2>{displayName}</h2>
+          <p className="identity-email">{user.email}</p>
+        </div>
+        <div className="identity-stats">
+          <div className="stat">
+            <span className="stat-value">{upcoming.length}</span>
+            <span className="stat-label">Upcoming</span>
+          </div>
+          <div className="stat">
+            <span className="stat-value">{past.length}</span>
+            <span className="stat-label">Past</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="events-section" aria-labelledby="my-events-title">
+        <div className="events-section-head">
+          <h2 id="my-events-title">My events</h2>
+          <p className="muted">
+            {userEvents.length === 0
+              ? "Nothing saved yet."
+              : `${userEvents.length} event${userEvents.length === 1 ? "" : "s"} on your list.`}
+          </p>
+        </div>
+
+        {userEvents.length === 0 ? (
+          <div className="empty-state">
+            <span className="empty-state-icon" aria-hidden="true">
+              <Icon name="bookmark" />
+            </span>
+            <h3>No RSVPs yet</h3>
+            <p>
+              Browse the community calendar and RSVP to anything that looks
+              good. Your events will show up here.
+            </p>
+            <button className="btn-primary" onClick={() => navigate("/")}>
+              <Icon name="calendar" className="icon" /> Browse events
+            </button>
+          </div>
+        ) : (
+          <div className="events-list">
+            {userEvents.map((event) => (
+              <ProfileEventCard
+                key={event.id}
+                event={event}
+                onRemoveRSVP={handleRemoveRSVP}
+                isExpanded={expandedEvent === event.id}
+                onToggleDetails={toggleEventDetails}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+    </main>
   );
 }

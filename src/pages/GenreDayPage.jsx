@@ -7,14 +7,11 @@ import {
   query,
   where,
   Timestamp,
-  addDoc,
-  doc,
-  deleteDoc,
-  getDoc,
 } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
 import GenreCard from "../components/GenreCard";
 import SimpleModal from "../components/SimpleModal";
+import { Icon } from "../components/icons/Icons";
 import "../css/GenreDayPage.css";
 
 export default function GenreDayPage() {
@@ -32,70 +29,52 @@ export default function GenreDayPage() {
   });
   const navigate = useNavigate();
 
-  const showModal = (title, message, buttons = [], onButtonClick = null) => {
-    setModalConfig({
-      isOpen: true,
-      title,
-      message,
-      buttons,
-      onButtonClick,
-    });
-  };
-
-  const closeModal = () => {
+  const showModal = (title, message, buttons = [], onButtonClick = null) =>
+    setModalConfig({ isOpen: true, title, message, buttons, onButtonClick });
+  const closeModal = () =>
     setModalConfig((prev) => ({ ...prev, isOpen: false }));
-  };
-
   const handleModalButtonClick = (action) => {
-    if (modalConfig.onButtonClick) {
-      modalConfig.onButtonClick(action);
-    }
-
+    if (modalConfig.onButtonClick) modalConfig.onButtonClick(action);
     closeModal();
   };
 
-  useEffect(() => {
-    return onAuthStateChanged(auth, (user) => {
-      setUser(user);
-    });
-  }, []);
+  useEffect(() => onAuthStateChanged(auth, setUser), []);
 
   const fetchEvents = useCallback(async () => {
     setLoading(true);
     try {
       const start = new Date(`${date}T00:00:00`);
       const end = new Date(`${date}T23:59:59`);
-
       const q = query(
         collection(db, "events"),
         where("start", "<=", Timestamp.fromDate(end)),
-        where("end", ">=", Timestamp.fromDate(start))
+        where("end", ">=", Timestamp.fromDate(start)),
       );
-
       const snapshot = await getDocs(q);
-      const eventsData = snapshot.docs.map((doc) => {
-        const data = doc.data();
+      const data = snapshot.docs.map((doc) => {
+        const d = doc.data();
         const toDate = (val) => (val?.toDate ? val.toDate() : new Date(val));
         return {
           id: doc.id,
-          ...data,
-          start: toDate(data.start),
-          end: toDate(data.end),
+          ...d,
+          start: toDate(d.start),
+          end: toDate(d.end),
+          genre: d.genre || "other",
         };
       });
-      setEvents(eventsData);
-    } catch (error) {
-      console.error("Error fetching events:", error);
+      setEvents(data);
+    } catch (err) {
+      console.error("Error fetching events:", err);
       showModal(
         "Error Loading Events",
         "There was a problem loading events. Please try again.",
-        [{ label: "OK", type: "primary", action: "ok" }]
+        [{ label: "OK", type: "primary", action: "ok" }],
       );
       setEvents([]);
     } finally {
       setLoading(false);
     }
-  }, [date, user]);
+  }, [date]);
 
   useEffect(() => {
     fetchEvents();
@@ -107,30 +86,25 @@ export default function GenreDayPage() {
 
   const eventsByGenre = useMemo(() => {
     const groups = {};
-
     events.forEach((event) => {
       const eventStart = new Date(event.start);
       const eventEnd = new Date(event.end);
       const currentDay = new Date(date);
-
       const startsOnDay =
         eventStart.toDateString() === currentDay.toDateString();
       const endsOnDay = eventEnd.toDateString() === currentDay.toDateString();
       const spansDay = eventStart <= currentDay && eventEnd >= currentDay;
-
       if (startsOnDay || endsOnDay || spansDay) {
-        const g = event.genre || "uncategorized";
-        if (!groups[g]) groups[g] = [];
-        groups[g].push(event);
+        const g = event.genre || "other";
+        (groups[g] ??= []).push(event);
       }
     });
-
     return groups;
   }, [events, date]);
 
   const formattedDate = useMemo(() => {
-    const dateObj = new Date(date);
-    return dateObj.toLocaleDateString("en-US", {
+    const d = new Date(date);
+    return d.toLocaleDateString("en-US", {
       weekday: "long",
       year: "numeric",
       month: "long",
@@ -138,8 +112,14 @@ export default function GenreDayPage() {
     });
   }, [date]);
 
+  const totalEvents = useMemo(
+    () =>
+      Object.values(eventsByGenre).reduce((sum, arr) => sum + arr.length, 0),
+    [eventsByGenre],
+  );
+
   return (
-    <div className="genre-day-page">
+    <main className="wrap genre-day-page">
       <SimpleModal
         isOpen={modalConfig.isOpen}
         onClose={closeModal}
@@ -149,12 +129,39 @@ export default function GenreDayPage() {
         onButtonClick={handleModalButtonClick}
       />
 
-      <h1 className="page-header">Events on {formattedDate}</h1>
+      <header className="genre-day-head">
+        <div>
+          <button
+            type="button"
+            className="btn-secondary back-btn"
+            onClick={() => navigate("/")}
+          >
+            <Icon name="left" className="icon" /> Back to calendar
+          </button>
+          <h1>{formattedDate}</h1>
+          <p className="muted">
+            {loading
+              ? "Loading events…"
+              : totalEvents === 0
+                ? "Nothing scheduled for this day."
+                : `${totalEvents} event${totalEvents === 1 ? "" : "s"} on this day${
+                    genre ? ` · filtered to ${genre}` : ""
+                  }.`}
+          </p>
+        </div>
+      </header>
 
       {loading ? (
-        <p className="loading-text">Loading events…</p>
-      ) : Object.keys(eventsByGenre).length === 0 ? (
-        <div className="no-events">No events scheduled for this day.</div>
+        <div className="genre-day-state" role="status" aria-live="polite">
+          Loading events…
+        </div>
+      ) : totalEvents === 0 ? (
+        <div className="genre-day-state" role="status">
+          <p>No events scheduled for this day.</p>
+          <button className="btn-primary" onClick={() => navigate("/")}>
+            <Icon name="calendar" className="icon" /> Browse the calendar
+          </button>
+        </div>
       ) : genre ? (
         <div className="genre-cards-container">
           {eventsByGenre[genre] ? (
@@ -167,7 +174,9 @@ export default function GenreDayPage() {
               showModal={showModal}
             />
           ) : (
-            <div className="no-events">No events for genre: {genre}</div>
+            <div className="genre-day-state" role="status">
+              No events for {genre} on this day.
+            </div>
           )}
         </div>
       ) : (
@@ -184,6 +193,6 @@ export default function GenreDayPage() {
           ))}
         </div>
       )}
-    </div>
+    </main>
   );
 }

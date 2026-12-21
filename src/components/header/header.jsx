@@ -1,25 +1,21 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/authContext";
 import { useState, useEffect } from "react";
+import { Icon, Flower } from "../icons/Icons";
 import "../../css/Header.css";
 
 export default function Header() {
   const { currentUser, logout } = useAuth();
   const navigate = useNavigate();
-  const [showCreateModal, setShowCreateModal] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
 
-  // Detect mobile screen size
   useEffect(() => {
     const handleResize = () => {
       const mobile = window.innerWidth <= 768;
       setIsMobile(mobile);
-      if (!mobile) {
-        setShowMobileMenu(false);
-      }
+      if (!mobile) setShowMobileMenu(false);
     };
-
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
@@ -29,30 +25,7 @@ export default function Header() {
       await logout();
       navigate("/");
       setShowMobileMenu(false);
-    } catch (err) {}
-  };
-
-  const handleCreateEventClick = () => {
-    setShowCreateModal(true);
-    setShowMobileMenu(false);
-  };
-
-  const handleLocalEvent = () => {
-    setShowCreateModal(false);
-    navigate("/create-event");
-  };
-
-  const handleTicketmasterEvent = () => {
-    setShowCreateModal(false);
-    navigate("/import-ticketmaster");
-  };
-
-  const closeModal = () => {
-    setShowCreateModal(false);
-  };
-
-  const toggleMobileMenu = () => {
-    setShowMobileMenu(!showMobileMenu);
+    } catch {}
   };
 
   const handleNavigation = (path) => {
@@ -64,146 +37,119 @@ export default function Header() {
     currentUser &&
     (currentUser.role === "staff" || currentUser.role === "admin");
 
+  const navItems = [
+    { to: "/", label: "Calendar", icon: "calendar" },
+    { to: "/profile", label: "My Profile", icon: "bookmark" },
+  ];
+
   return (
-    <>
-      <header className="header">
-        <div className="header-container">
-          <div className="brand" onClick={() => navigate("/")}>
-            <div className="brand-text">
-              <h1>Palace Events</h1>
-              <span>Community Platform</span>
-            </div>
-          </div>
+    <header className="site-header">
+      <div className="wrap site-header-inner">
+        <Link to="/" className="site-brand" aria-label="Palace Events home">
+          <Flower className="site-brand-flower" />
+          <span className="site-brand-text">
+            Palace Events<span className="site-brand-dot">.</span>
+          </span>
+        </Link>
 
-          <nav className={`nav ${isMobile ? "mobile-nav" : ""}`}>
-            {!isMobile && (
-              <>
-                {isStaff && (
-                  <button
-                    onClick={handleCreateEventClick}
-                    className="create-event-btn"
-                  >
-                    + Create Event
-                  </button>
-                )}
-
-                {currentUser ? (
-                  <div className="user-nav">
-                    <button
-                      onClick={() => navigate("/profile")}
-                      className="profile-btn"
-                    >
-                      My Profile
-                    </button>
-                    <button onClick={handleLogout} className="logout-btn">
-                      Logout
-                    </button>
-                  </div>
-                ) : (
-                  <div className="auth-nav">
-                    <Link to="/login" className="auth-btn auth-login">
-                      Login
-                    </Link>
-                    <Link to="/register" className="auth-btn auth-register">
-                      Register
-                    </Link>
-                  </div>
-                )}
-              </>
-            )}
-
-            {isMobile && (
-              <div className="mobile-menu-container">
-                <button
-                  className="hamburger-btn"
-                  onClick={toggleMobileMenu}
-                  aria-label="Toggle menu"
-                >
-                  <span></span>
-                  <span></span>
-                  <span></span>
-                </button>
-
-                {showMobileMenu && (
-                  <div className="mobile-dropdown">
-                    {isStaff && (
-                      <button
-                        onClick={handleCreateEventClick}
-                        className="mobile-menu-btn create-event-mobile"
-                      >
-                        + Create Event
-                      </button>
-                    )}
-
-                    {currentUser ? (
-                      <>
-                        <button
-                          onClick={() => handleNavigation("/profile")}
-                          className="mobile-menu-btn profile-mobile"
-                        >
-                          My Profile
-                        </button>
-                        <button
-                          onClick={handleLogout}
-                          className="mobile-menu-btn logout-mobile"
-                        >
-                          Logout
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <Link
-                          to="/login"
-                          className="mobile-menu-btn auth-mobile auth-login-mobile"
-                          onClick={() => setShowMobileMenu(false)}
-                        >
-                          Login
-                        </Link>
-                        <Link
-                          to="/register"
-                          className="mobile-menu-btn auth-mobile auth-register-mobile"
-                          onClick={() => setShowMobileMenu(false)}
-                        >
-                          Register
-                        </Link>
-                      </>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
+        {!isMobile && (
+          <nav aria-label="Main" className="site-nav">
+            {navItems.map(({ to, label, icon }) => (
+              <Link key={to} to={to} className="site-nav-link">
+                <Icon name={icon} className="icon" /> {label}
+              </Link>
+            ))}
           </nav>
-        </div>
-      </header>
+        )}
 
-      {showCreateModal && (
-        <div className="modal-overlay" onClick={closeModal}>
-          <div className="modal-content" onClick={(e) => e.stopPropagation()}>
-            <div className="modal-header">
-              <p>How you'd like to create an event:</p>
-              <button className="modal-close" onClick={closeModal}>
-                ×
+        <div className="site-actions">
+          {!isMobile && (
+            <>
+              {isStaff && (
+                <Link to="/create-event" className="btn-primary">
+                  <Icon name="plus" className="icon" /> Create an event
+                </Link>
+              )}
+              {currentUser ? (
+                <button onClick={handleLogout} className="btn-secondary">
+                  Log out
+                </button>
+              ) : (
+                <>
+                  <Link to="/login" className="btn-secondary">
+                    <Icon name="user" className="icon" /> Sign in
+                  </Link>
+                  <Link to="/register" className="btn-primary">
+                    Register
+                  </Link>
+                </>
+              )}
+            </>
+          )}
+
+          {isMobile && (
+            <div className="mobile-menu-container">
+              <button
+                className="hamburger-btn"
+                onClick={() => setShowMobileMenu((v) => !v)}
+                aria-label="Toggle menu"
+                aria-expanded={showMobileMenu}
+              >
+                <span />
+                <span />
+                <span />
               </button>
+
+              {showMobileMenu && (
+                <div className="mobile-dropdown" role="menu">
+                  {navItems.map(({ to, label, icon }) => (
+                    <button
+                      key={to}
+                      onClick={() => handleNavigation(to)}
+                      className="mobile-menu-btn"
+                    >
+                      <Icon name={icon} className="icon" /> {label}
+                    </button>
+                  ))}
+
+                  {isStaff && (
+                    <button
+                      onClick={() => handleNavigation("/create-event")}
+                      className="mobile-menu-btn mobile-menu-primary"
+                    >
+                      <Icon name="plus" className="icon" /> Create an event
+                    </button>
+                  )}
+
+                  {currentUser ? (
+                    <button
+                      onClick={handleLogout}
+                      className="mobile-menu-btn mobile-menu-secondary"
+                    >
+                      Log out
+                    </button>
+                  ) : (
+                    <>
+                      <button
+                        onClick={() => handleNavigation("/login")}
+                        className="mobile-menu-btn"
+                      >
+                        <Icon name="user" className="icon" /> Sign in
+                      </button>
+                      <button
+                        onClick={() => handleNavigation("/register")}
+                        className="mobile-menu-btn mobile-menu-primary"
+                      >
+                        Register
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
             </div>
-            <div className="modal-body">
-              <div className="modal-actions">
-                <button
-                  onClick={handleLocalEvent}
-                  className="modal-btn local-event-btn"
-                >
-                  Create Local Event
-                </button>
-                <button
-                  onClick={handleTicketmasterEvent}
-                  className="modal-btn ticketmaster-btn"
-                >
-                  Import Ticketmaster Event
-                </button>
-              </div>
-            </div>
-          </div>
+          )}
         </div>
-      )}
-    </>
+      </div>
+    </header>
   );
 }
