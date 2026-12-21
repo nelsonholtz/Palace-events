@@ -6,21 +6,24 @@ import { useNavigate } from "react-router-dom";
 import { Icon, Flower } from "./icons/Icons";
 import EventRows from "./EventRows";
 import EventDialog from "./EventDialog";
-import { getGenreColour, genreLabel, GENRE_ORDER } from "../utils/eventColours";
+import GenreFilter from "./GenreFilter";
+import { getGenreColour } from "../utils/eventColours";
 import { useRsvp } from "../utils/useRsvp";
 import "../css/CalendarPage.css";
 
 const dayKey = (d) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(
+    d.getDate(),
+  ).padStart(2, "0")}`;
 const dateFromKey = (key) => new Date(`${key}T12:00:00`);
 
 export default function CalendarPage() {
   const [user, setUser] = useState(null);
   const [events, setEvents] = useState([]);
   const [currentDate, setCurrentDate] = useState(new Date());
-  const [mode, setMode] = useState("month"); // 'month' | 'list'
+  const [mode, setMode] = useState("month");
   const [genreFilter, setGenreFilter] = useState("all");
-  const [selection, setSelection] = useState({}); // { event } | { dayKey } | {}
+  const [selection, setSelection] = useState({});
   const navigate = useNavigate();
   const rsvp = useRsvp(user);
 
@@ -83,14 +86,13 @@ export default function CalendarPage() {
   const month = currentDate.getMonth();
   const firstDay = new Date(year, month, 1);
   const lastDay = new Date(year, month + 1, 0);
-  const startWeekday = firstDay.getDay(); // 0=Sun
+  const startWeekday = firstDay.getDay();
   const daysInMonth = lastDay.getDate();
   const totalCells = Math.ceil((startWeekday + daysInMonth) / 7) * 7;
 
   const cells = useMemo(() => {
     return Array.from({ length: totalCells }, (_, i) => {
-      const d = new Date(year, month, 1 - startWeekday + i, 12);
-      return d;
+      return new Date(year, month, 1 - startWeekday + i, 12);
     });
   }, [year, month, startWeekday, totalCells]);
 
@@ -130,7 +132,7 @@ export default function CalendarPage() {
 
   return (
     <main className="wrap calendar-page">
-      {/* HERO */}
+      {/* HERO — full width of the calendar page, sits above the grid */}
       <section className="hero" aria-labelledby="welcome-title">
         <Flower className="hero-flower" />
         <div className="hero-content">
@@ -180,35 +182,8 @@ export default function CalendarPage() {
             </div>
           </div>
 
-          {/* FILTER PILLS */}
-          <div
-            className="filter-pills"
-            role="group"
-            aria-label="Filter by genre"
-          >
-            <button
-              type="button"
-              aria-pressed={genreFilter === "all"}
-              onClick={() => setGenreFilter("all")}
-              className={genreFilter === "all" ? "active" : ""}
-            >
-              All events
-            </button>
-            {GENRE_ORDER.map((g) => {
-              const c = getGenreColour(g);
-              return (
-                <button
-                  key={g}
-                  type="button"
-                  aria-pressed={genreFilter === g}
-                  onClick={() => setGenreFilter(g)}
-                  className={genreFilter === g ? "active" : ""}
-                >
-                  <span className="filter-dot" style={{ background: c.dot }} />
-                  {genreLabel(g)}
-                </button>
-              );
-            })}
+          <div className="filter-row">
+            <GenreFilter value={genreFilter} onChange={setGenreFilter} />
           </div>
 
           <div className="calendar-shell">
@@ -265,6 +240,7 @@ export default function CalendarPage() {
                     const inMonth = date.getMonth() === month;
                     const isToday = key === todayKey;
                     const items = eventsByDay[key] || [];
+                    const fullTitles = items.map((e) => e.title).join(" • ");
                     return (
                       <button
                         key={key}
@@ -276,6 +252,7 @@ export default function CalendarPage() {
                           month: "long",
                           day: "numeric",
                         })}, ${items.length} ${items.length === 1 ? "event" : "events"}`}
+                        title={items.length ? fullTitles : undefined}
                         onClick={() => openDay(key)}
                         className={[
                           "day-cell",
@@ -288,7 +265,6 @@ export default function CalendarPage() {
                       >
                         <span className="day-number">{date.getDate()}</span>
 
-                        {/* Desktop: title chips */}
                         <span className="day-chips">
                           {items.slice(0, 2).map((e) => {
                             const c = getGenreColour(e.genre);
@@ -312,7 +288,6 @@ export default function CalendarPage() {
                           )}
                         </span>
 
-                        {/* Mobile: dots */}
                         {items.length > 0 && (
                           <span className="day-dots" aria-hidden="true">
                             {items.slice(0, 3).map((e) => (
@@ -349,7 +324,6 @@ export default function CalendarPage() {
           </div>
         </section>
 
-        {/* ASIDE */}
         <aside
           className="calendar-aside"
           aria-label="More from the neighborhood"
@@ -387,25 +361,6 @@ export default function CalendarPage() {
               }}
             >
               Browse the list <Icon name="arrow" className="icon" />
-            </button>
-          </section>
-
-          <section className="aside-cta">
-            <Flower className="aside-cta-flower" />
-            <div className="aside-cta-head">
-              <Icon name="spark" className="icon" />
-              <h2>Bring people together.</h2>
-            </div>
-            <p>
-              Planning something? Put it on the calendar and invite the
-              neighborhood.
-            </p>
-            <button
-              type="button"
-              className="link-btn"
-              onClick={() => navigate("/create-event")}
-            >
-              Post an event <Icon name="arrow" className="icon" />
             </button>
           </section>
         </aside>

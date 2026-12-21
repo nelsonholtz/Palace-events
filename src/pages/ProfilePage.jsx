@@ -9,12 +9,15 @@ import {
   deleteDoc,
 } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
+import { useAuth } from "../contexts/authContext";
 import SimpleModal from "../components/SimpleModal";
 import ProfileEventCard from "../components/ProfileEventCard";
 import { Icon, Flower } from "../components/icons/Icons";
+import SeedPanel from "../components/SeedPanel";
 import "../css/ProfilePage.css";
 
 export default function ProfilePage() {
+  const { logout } = useAuth();
   const [user, setUser] = useState(null);
   const [userEvents, setUserEvents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -128,6 +131,15 @@ export default function ProfilePage() {
     setExpandedEvent((current) => (current === eventId ? null : eventId));
   };
 
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate("/");
+    } catch (error) {
+      console.error("Logout failed:", error);
+    }
+  };
+
   if (loading) {
     return (
       <main className="wrap profile-page">
@@ -181,9 +193,17 @@ export default function ProfilePage() {
             Events you’re attending, and the ones you’ve been to.
           </p>
         </div>
-        <button className="btn-secondary" onClick={() => navigate("/")}>
-          <Icon name="calendar" className="icon" /> Back to calendar
-        </button>
+        <div className="profile-head-actions">
+          <button className="btn-secondary" onClick={() => navigate("/")}>
+            <Icon name="calendar" className="icon" /> Back to calendar
+          </button>
+          <button
+            className="btn-secondary profile-logout"
+            onClick={handleLogout}
+          >
+            Log out
+          </button>
+        </div>
       </header>
 
       <section className="identity-card" aria-label="Account details">
@@ -216,7 +236,9 @@ export default function ProfilePage() {
           <p className="muted">
             {userEvents.length === 0
               ? "Nothing saved yet."
-              : `${userEvents.length} event${userEvents.length === 1 ? "" : "s"} on your list.`}
+              : `${userEvents.length} event${
+                  userEvents.length === 1 ? "" : "s"
+                } on your list.`}
           </p>
         </div>
 
@@ -248,6 +270,7 @@ export default function ProfilePage() {
           </div>
         )}
       </section>
+      <SeedPanel />
     </main>
   );
 }

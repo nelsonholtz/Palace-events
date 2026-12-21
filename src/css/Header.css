@@ -157,9 +157,6 @@
 .mobile-menu-primary .icon {
   color: #fff;
 }
-.mobile-menu-secondary {
-  color: var(--muted);
-}
 
 @media (max-width: 768px) {
   .site-brand-text {

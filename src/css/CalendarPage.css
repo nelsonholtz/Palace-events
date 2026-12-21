@@ -1,11 +1,10 @@
-/* CalendarPage — token-driven, no gradients except hero wash */
 .calendar-page {
   padding-top: 28px;
   padding-bottom: 56px;
   align-self: center;
 }
 
-/* HERO */
+/* HERO — full width of .calendar-page, above the grid */
 .hero {
   position: relative;
   overflow: hidden;
@@ -14,6 +13,7 @@
     radial-gradient(120% 120% at 100% 0%, #f4c9a8 0%, transparent 55%),
     radial-gradient(90% 90% at 0% 100%, #f0bfd6 0%, transparent 60%), #f9dec5;
   min-height: 260px;
+  width: 100%;
   display: flex;
   align-items: center;
   isolation: isolate;
@@ -22,8 +22,9 @@
   position: absolute;
   right: -48px;
   bottom: -96px;
-  width: 380px;
-  height: 380px;
+  width: 340px;
+  height: 340px;
+  max-width: 70%;
   color: #e6b9c9;
   opacity: 0.7;
   transform: rotate(12deg);
@@ -84,11 +85,11 @@
   line-height: 1.55;
 }
 
-/* LAYOUT */
+/* LAYOUT — calendar + aside, below the hero */
 .calendar-layout {
   display: grid;
   gap: 24px;
-  margin-top: 32px;
+  margin-top: 24px;
   align-items: start;
 }
 @media (min-width: 1024px) {
@@ -156,39 +157,106 @@
   background: var(--paper);
 }
 
-/* FILTER PILLS */
-.filter-pills {
+/* FILTER ROW + GENRE DROPDOWN */
+.filter-row {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
   margin-bottom: 16px;
 }
-.filter-pills button {
+
+.genre-filter {
+  position: relative;
+}
+
+.genre-filter-trigger {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   min-height: 44px;
   padding: 0 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--line);
   background: #fff;
-  color: var(--muted);
+  color: var(--ink);
+  font-family: inherit;
   font-size: 14px;
   font-weight: 700;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
 }
-.filter-pills button:hover {
+.genre-filter-trigger:hover {
   background: #f8eef9;
+  border-color: #d9c8e6;
 }
-.filter-pills button.active {
-  background: var(--plum);
-  border-color: var(--plum);
-  color: #fff;
+.genre-filter-label {
+  line-height: 1;
 }
-.filter-dot {
+.genre-filter-caret {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+
+.genre-filter-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
   display: inline-block;
+  flex-shrink: 0;
+}
+.genre-filter-dot-all {
+  background: linear-gradient(135deg, #b65e8e 0%, #5b7bbf 100%);
+}
+
+.genre-filter-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 20;
+  min-width: 220px;
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: #fff;
+  box-shadow: var(--shadow-md);
+}
+.genre-filter-menu li + li {
+  margin-top: 2px;
+}
+
+.genre-filter-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  transition: background 0.15s ease;
+}
+.genre-filter-option:hover {
+  background: var(--plum-wash);
+}
+.genre-filter-option.active {
+  background: var(--plum-wash);
+  color: var(--plum);
+}
+.genre-filter-check {
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+  color: var(--plum);
 }
 
 /* CALENDAR SHELL */
@@ -276,6 +344,7 @@
   display: grid;
   grid-template-columns: repeat(7, 1fr);
 }
+
 .day-cell {
   display: flex;
   flex-direction: column;
@@ -308,7 +377,7 @@
 
 @media (min-width: 640px) {
   .day-cell {
-    min-height: 92px;
+    min-height: 104px;
     align-items: stretch;
     padding: 8px;
   }
@@ -329,29 +398,31 @@
   color: #fff;
 }
 
-/* Desktop chips */
 .day-chips {
   display: none;
+  min-width: 0;
+  overflow: hidden;
 }
 @media (min-width: 640px) {
   .day-chips {
     display: flex;
     flex-direction: column;
     gap: 4px;
+    min-width: 0;
   }
 }
 .day-chip {
   display: block;
+  width: 100%;
+  min-width: 0;
   border-radius: 6px;
   padding: 4px 6px;
   font-size: 11px;
   font-weight: 700;
   line-height: 1.25;
+  white-space: nowrap;
   overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  word-break: break-word;
+  text-overflow: ellipsis;
 }
 .day-more {
   padding: 0 4px;
@@ -360,7 +431,6 @@
   color: var(--muted);
 }
 
-/* Mobile dots */
 .day-dots {
   display: flex;
   justify-content: center;
@@ -529,47 +599,6 @@
 .link-btn .icon {
   width: 16px;
   height: 16px;
-}
-
-.aside-cta {
-  position: relative;
-  overflow: hidden;
-  border-radius: var(--radius-lg);
-  background: #efe3f7;
-  padding: 20px;
-  color: var(--plum);
-  isolation: isolate;
-}
-.aside-cta-flower {
-  position: absolute;
-  right: -20px;
-  bottom: -32px;
-  width: 128px;
-  height: 128px;
-  color: #e2cdec;
-  transform: rotate(12deg);
-  z-index: -1;
-}
-.aside-cta-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-.aside-cta-head .icon {
-  width: 18px;
-  height: 18px;
-}
-.aside-cta-head h2 {
-  font-size: 24px;
-  margin: 0;
-}
-.aside-cta p {
-  margin: 0;
-  max-width: 235px;
-  font-size: 14px;
-  line-height: 1.55;
-  color: #553c65;
 }
 
 /* EVENT DIALOG */

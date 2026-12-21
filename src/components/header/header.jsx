@@ -5,7 +5,7 @@ import { Icon, Flower } from "../icons/Icons";
 import "../../css/Header.css";
 
 export default function Header() {
-  const { currentUser, logout } = useAuth();
+  const { currentUser } = useAuth();
   const navigate = useNavigate();
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
@@ -19,14 +19,6 @@ export default function Header() {
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
-
-  const handleLogout = async () => {
-    try {
-      await logout();
-      navigate("/");
-      setShowMobileMenu(false);
-    } catch {}
-  };
 
   const handleNavigation = (path) => {
     navigate(path);
@@ -70,11 +62,7 @@ export default function Header() {
                   <Icon name="plus" className="icon" /> Create an event
                 </Link>
               )}
-              {currentUser ? (
-                <button onClick={handleLogout} className="btn-secondary">
-                  Log out
-                </button>
-              ) : (
+              {!currentUser && (
                 <>
                   <Link to="/login" className="btn-secondary">
                     <Icon name="user" className="icon" /> Sign in
@@ -121,14 +109,7 @@ export default function Header() {
                     </button>
                   )}
 
-                  {currentUser ? (
-                    <button
-                      onClick={handleLogout}
-                      className="mobile-menu-btn mobile-menu-secondary"
-                    >
-                      Log out
-                    </button>
-                  ) : (
+                  {!currentUser && (
                     <>
                       <button
                         onClick={() => handleNavigation("/login")}
