@@ -142,10 +142,13 @@ export default function ProfilePage() {
 
   if (loading) {
     return (
-      <main className="wrap profile-page">
-        <div className="profile-state" role="status" aria-live="polite">
-          <Flower className="profile-state-flower" />
-          <p>Loading your profile…</p>
+      <main className="page-shell">
+        <div className="page-gradient-bg" aria-hidden="true" />
+        <div className="page-shell-inner profile-page">
+          <div className="profile-state" role="status" aria-live="polite">
+            <Flower className="profile-state-flower" />
+            <p>Loading your profile…</p>
+          </div>
         </div>
       </main>
     );
@@ -153,12 +156,15 @@ export default function ProfilePage() {
 
   if (!user) {
     return (
-      <main className="wrap profile-page">
-        <div className="profile-state" role="alert">
-          <p>Please log in to view your profile.</p>
-          <button className="btn-primary" onClick={() => navigate("/login")}>
-            <Icon name="user" className="icon" /> Sign in
-          </button>
+      <main className="page-shell">
+        <div className="page-gradient-bg" aria-hidden="true" />
+        <div className="page-shell-inner profile-page">
+          <div className="profile-state" role="alert">
+            <p>Please log in to view your profile.</p>
+            <button className="btn-primary" onClick={() => navigate("/login")}>
+              <Icon name="user" className="icon" /> Sign in
+            </button>
+          </div>
         </div>
       </main>
     );
@@ -173,104 +179,151 @@ export default function ProfilePage() {
   const past = userEvents.filter((e) => e.start && e.start < new Date());
 
   return (
-    <main className="wrap profile-page">
-      <SimpleModal
-        isOpen={modalConfig.isOpen}
-        onClose={closeModal}
-        title={modalConfig.title}
-        message={modalConfig.message}
-        buttons={modalConfig.buttons}
-        onButtonClick={handleModalButtonClick}
-      />
+    <main className="page-shell">
+      <div className="page-gradient-bg" aria-hidden="true" />
+      <div className="page-shell-inner profile-page">
+        <SimpleModal
+          isOpen={modalConfig.isOpen}
+          onClose={closeModal}
+          title={modalConfig.title}
+          message={modalConfig.message}
+          buttons={modalConfig.buttons}
+          onButtonClick={handleModalButtonClick}
+        />
 
-      <header className="profile-head">
-        <div>
-          <span className="profile-kicker">
-            <Icon name="spark" className="icon" /> Your account
-          </span>
-          <h1>My profile</h1>
-          <p className="muted">
-            Events you’re attending, and the ones you’ve been to.
-          </p>
-        </div>
-        <div className="profile-head-actions">
-          <button className="btn-secondary" onClick={() => navigate("/")}>
-            <Icon name="calendar" className="icon" /> Back to calendar
-          </button>
-          <button
-            className="btn-secondary profile-logout"
-            onClick={handleLogout}
-          >
-            Log out
-          </button>
-        </div>
-      </header>
-
-      <section className="identity-card" aria-label="Account details">
-        <div className="identity-avatar" aria-hidden="true">
-          {user.photoURL ? (
-            <img src={user.photoURL} alt="" />
-          ) : (
-            <span>{initial}</span>
-          )}
-        </div>
-        <div className="identity-text">
-          <h2>{displayName}</h2>
-          <p className="identity-email">{user.email}</p>
-        </div>
-        <div className="identity-stats">
-          <div className="stat">
-            <span className="stat-value">{upcoming.length}</span>
-            <span className="stat-label">Upcoming</span>
-          </div>
-          <div className="stat">
-            <span className="stat-value">{past.length}</span>
-            <span className="stat-label">Past</span>
-          </div>
-        </div>
-      </section>
-
-      <section className="events-section" aria-labelledby="my-events-title">
-        <div className="events-section-head">
-          <h2 id="my-events-title">My events</h2>
-          <p className="muted">
-            {userEvents.length === 0
-              ? "Nothing saved yet."
-              : `${userEvents.length} event${
-                  userEvents.length === 1 ? "" : "s"
-                } on your list.`}
-          </p>
-        </div>
-
-        {userEvents.length === 0 ? (
-          <div className="empty-state">
-            <span className="empty-state-icon" aria-hidden="true">
-              <Icon name="bookmark" />
+        <header className="profile-head">
+          <div>
+            <span className="profile-kicker">
+              <Icon name="spark" className="icon" /> Your account
             </span>
-            <h3>No RSVPs yet</h3>
-            <p>
-              Browse the community calendar and RSVP to anything that looks
-              good. Your events will show up here.
+            <h1>My profile</h1>
+            <p className="muted">
+              Everything you’re attending, all in one place.
             </p>
-            <button className="btn-primary" onClick={() => navigate("/")}>
-              <Icon name="calendar" className="icon" /> Browse events
-            </button>
           </div>
-        ) : (
-          <div className="events-list">
-            {userEvents.map((event) => (
-              <ProfileEventCard
-                key={event.id}
-                event={event}
-                onRemoveRSVP={handleRemoveRSVP}
-                isExpanded={expandedEvent === event.id}
-                onToggleDetails={toggleEventDetails}
-              />
-            ))}
+        </header>
+
+        {/* One combined card: identity + upcoming + past */}
+        <section className="profile-card" aria-label="Profile and events">
+          <div className="auth-brand" aria-hidden="true">
+            <Flower className="auth-brand-flower" />
           </div>
-        )}
-      </section>
-      <SeedPanel />
+
+          {/* Identity row */}
+          <div className="profile-card-identity">
+            <div className="identity-avatar" aria-hidden="true">
+              {user.photoURL ? (
+                <img src={user.photoURL} alt="" />
+              ) : (
+                <span>{initial}</span>
+              )}
+            </div>
+            <div className="identity-text">
+              <div className="identity-name-row">
+                <h2>{displayName}</h2>
+                <button
+                  type="button"
+                  className="identity-logout"
+                  onClick={handleLogout}
+                >
+                  Log out
+                </button>
+              </div>
+              <p className="identity-email">{user.email}</p>
+            </div>
+            <div className="identity-stats">
+              <div className="stat">
+                <span className="stat-value">{upcoming.length}</span>
+                <span className="stat-label">Upcoming</span>
+              </div>
+              <div className="stat">
+                <span className="stat-value">{past.length}</span>
+                <span className="stat-label">Past</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Divider between identity and events */}
+          <div className="profile-card-divider" aria-hidden="true" />
+
+          {/* Upcoming */}
+          <div className="profile-card-section">
+            <div className="profile-card-section-head">
+              <h3>Upcoming</h3>
+              <span className="profile-card-count">
+                {upcoming.length === 0
+                  ? "Nothing saved yet"
+                  : `${upcoming.length} event${
+                      upcoming.length === 1 ? "" : "s"
+                    }`}
+              </span>
+            </div>
+
+            {upcoming.length === 0 ? (
+              <div className="profile-inline-empty">
+                <span className="profile-inline-empty-icon" aria-hidden="true">
+                  <Icon name="bookmark" />
+                </span>
+                <div>
+                  <p className="profile-inline-empty-title">
+                    No upcoming RSVPs
+                  </p>
+                  <p className="profile-inline-empty-text">
+                    Browse the calendar and RSVP to anything that looks good —
+                    it’ll show up here.
+                  </p>
+                </div>
+                <button
+                  className="btn-secondary profile-inline-empty-btn"
+                  onClick={() => navigate("/")}
+                >
+                  <Icon name="calendar" className="icon" /> Browse events
+                </button>
+              </div>
+            ) : (
+              <div className="events-list">
+                {upcoming.map((event) => (
+                  <ProfileEventCard
+                    key={event.id}
+                    event={event}
+                    onRemoveRSVP={handleRemoveRSVP}
+                    isExpanded={expandedEvent === event.id}
+                    onToggleDetails={toggleEventDetails}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Past */}
+          {past.length > 0 && (
+            <>
+              <div className="profile-card-divider" aria-hidden="true" />
+              <div className="profile-card-section">
+                <div className="profile-card-section-head">
+                  <h3>Past</h3>
+                  <span className="profile-card-count">
+                    {past.length} event{past.length === 1 ? "" : "s"}
+                  </span>
+                </div>
+                <div className="events-list">
+                  {past.map((event) => (
+                    <ProfileEventCard
+                      key={event.id}
+                      event={event}
+                      onRemoveRSVP={handleRemoveRSVP}
+                      isExpanded={expandedEvent === event.id}
+                      onToggleDetails={toggleEventDetails}
+                    />
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+        </section>
+
+        <SeedPanel />
+      </div>
     </main>
   );
 }

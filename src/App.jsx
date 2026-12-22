@@ -10,11 +10,13 @@ import GenreDayPage from "./pages/GenreDayPage";
 import ProfilePage from "./pages/ProfilePage";
 import ForgotPassword from "./pages/ForgotPassword";
 import "./css/App.css";
+import "./css/AppLayout.css";
+import "./css/PageShell.css";
 
 function App() {
   useAuth();
   return (
-    <>
+    <div className="app-layout">
       <Header />
       <div className="app-main">
         <Routes>
@@ -29,7 +31,7 @@ function App() {
         </Routes>
       </div>
       <Footer />
-    </>
+    </div>
   );
 }
 

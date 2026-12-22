@@ -1,0 +1,38 @@
+/* Full-viewport gradient layer.
+   position: fixed + inset: 0 guarantees it reaches the bottom of the screen.
+   z-index: 0 sits above body background but below page content (z-index: 1). */
+.page-gradient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 120% at 100% 0%, #f4c9a8 0%, transparent 55%),
+    radial-gradient(90% 90% at 0% 100%, #f0bfd6 0%, transparent 60%),
+    var(--paper);
+}
+
+/* Transparent page shell so the fixed gradient shows through */
+.page-shell,
+.auth-shell {
+  position: relative;
+  flex: 1;
+  background: transparent;
+}
+
+.page-shell {
+  padding: 40px 16px 56px;
+}
+
+.page-shell-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* Auth pages: make the card sit above the gradient too */
+.auth-shell > *:not(.page-gradient-bg) {
+  position: relative;
+  z-index: 1;
+}

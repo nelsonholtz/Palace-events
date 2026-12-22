@@ -1,60 +1,66 @@
+/* .page-shell and .page-shell-inner are defined in PageShell.css */
+
 .create-event-page {
-  padding-top: 28px;
-  padding-bottom: 56px;
   max-width: 760px;
 }
 
+/* Header — matches .auth-head */
 .create-head {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 24px;
+  margin-bottom: 20px;
+}
+.create-head .btn-secondary {
+  min-height: 44px;
 }
 .create-kicker {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   background: #fff4e9;
   color: #703e52;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.13em;
   text-transform: uppercase;
-  padding: 6px 12px;
+  padding: 5px 10px;
   border-radius: 999px;
   margin-bottom: 12px;
 }
 .create-kicker .icon {
-  width: 14px;
-  height: 14px;
+  width: 13px;
+  height: 13px;
 }
 .create-head h1 {
   font-family: var(--font-display);
-  font-size: clamp(30px, 5vw, 44px);
+  font-size: 32px;
   line-height: 1.05;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.035em;
   margin: 0;
 }
 .create-head .muted {
-  margin: 8px 0 0;
-  font-size: 15px;
+  margin: 6px 0 0;
+  font-size: 14px;
 }
 
-/* Form shell */
+/* Form shell — matches .auth-card */
 .create-form {
+  position: relative;
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  padding: 24px;
+  border-radius: var(--radius-xl);
+  padding: 28px;
+  box-shadow: var(--shadow-lg);
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 @media (min-width: 640px) {
   .create-form {
-    padding: 28px;
+    padding: 36px;
   }
 }
 
@@ -62,17 +68,17 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 12px 14px;
+  padding: 10px 12px;
   background: #fdecec;
   border: 1px solid #f5c9cc;
   border-radius: var(--radius-md);
   color: #8a2f3b;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
 }
 .form-error .icon {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
 }
 
 .field {
@@ -83,7 +89,7 @@
 .field-row {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 16px;
+  gap: 14px;
 }
 @media (min-width: 640px) {
   .field-row {
@@ -92,7 +98,7 @@
 }
 
 .field-label {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--ink);
   letter-spacing: 0.01em;
@@ -114,7 +120,7 @@
   background: #fff;
   color: var(--ink);
   font-family: inherit;
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.4;
   transition:
     border-color 0.15s ease,
@@ -152,14 +158,14 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 38px;
   padding: 0 14px;
   border-radius: 999px;
   border: 1px solid var(--line);
   background: #fff;
   color: var(--muted);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   transition:
     background 0.15s ease,
@@ -200,12 +206,14 @@
   justify-content: flex-end;
   gap: 10px;
   margin-top: 4px;
-  padding-top: 18px;
+  padding-top: 16px;
   border-top: 1px solid var(--line);
 }
 .form-actions .btn-primary,
 .form-actions .btn-secondary {
+  min-height: 46px;
   min-width: 120px;
+  font-size: 15px;
 }
 @media (max-width: 480px) {
   .form-actions {

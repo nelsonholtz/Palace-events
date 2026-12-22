@@ -46,95 +46,119 @@ const Login = () => {
 
   return (
     <main className="auth-shell">
-      <div className="auth-card">
-        <div className="auth-brand" aria-hidden="true">
-          <Flower className="auth-brand-flower" />
-        </div>
-        <header className="auth-head">
-          <span className="auth-kicker">
-            <Icon name="spark" className="icon" /> Welcome back
-          </span>
-          <h1>Sign in</h1>
-          <p className="muted">Pick up where you left off.</p>
-        </header>
-
-        {error && (
-          <div className="auth-error" role="alert">
-            <Icon name="close" className="icon" /> {error}
+      <div className="page-gradient-bg" aria-hidden="true" />
+      <div className="auth-card auth-card-split">
+        {/* Left decorative panel */}
+        <aside className="auth-side" aria-hidden="true">
+          <div className="auth-side-flower">
+            <Flower className="auth-side-flower-svg" />
           </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="auth-form" noValidate>
-          <div className="auth-field">
-            <label htmlFor="login-email">Email</label>
-            <input
-              id="login-email"
-              type="email"
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoComplete="email"
-              required
-              disabled={loading}
-            />
+          <div className="auth-side-content">
+            <Icon name="spark" className="auth-side-spark" />
+            <h2 className="auth-side-title">
+              A little
+              <br />
+              closer to
+              <br />
+              your
+              <br />
+              neighbors.
+            </h2>
+            <p className="auth-side-text">
+              Good plans start here, from a quick coffee to a neighborhood
+              get-together.
+            </p>
           </div>
+        </aside>
 
-          <div className="auth-field">
-            <label htmlFor="login-password">Password</label>
-            <div className="auth-password">
+        {/* Right form panel */}
+        <div className="auth-card-body">
+          <header className="auth-head">
+            <h1>Welcome back.</h1>
+            <p className="muted">
+              Sign in to keep track of your plans and share what’s happening.
+            </p>
+          </header>
+
+          {error && (
+            <div className="auth-error" role="alert">
+              <Icon name="close" className="icon" /> {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="auth-form" noValidate>
+            <div className="auth-field">
+              <label htmlFor="login-email">Email address</label>
               <input
-                id="login-password"
-                type={showPassword ? "text" : "password"}
-                placeholder="Your password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
+                id="login-email"
+                type="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoComplete="email"
                 required
                 disabled={loading}
               />
-              <button
-                type="button"
-                className="auth-toggle"
-                onClick={() => setShowPassword((v) => !v)}
-                disabled={loading}
-                aria-label={showPassword ? "Hide password" : "Show password"}
-              >
-                {showPassword ? "Hide" : "Show"}
-              </button>
             </div>
-          </div>
 
-          <div className="auth-row">
-            <Link to="/forgot-password" className="auth-link">
-              Forgot password?
-            </Link>
-          </div>
+            <div className="auth-field">
+              <label htmlFor="login-password">Password</label>
+              <div className="auth-password">
+                <input
+                  id="login-password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="current-password"
+                  required
+                  disabled={loading}
+                />
+                <button
+                  type="button"
+                  className="auth-toggle"
+                  onClick={() => setShowPassword((v) => !v)}
+                  disabled={loading}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              </div>
+            </div>
 
-          <button
-            type="submit"
-            className="btn-primary auth-submit"
-            disabled={loading}
-          >
-            {loading ? "Signing in…" : "Sign in"}
-          </button>
+            <div className="auth-row">
+              <Link to="/forgot-password" className="auth-link">
+                Forgot password?
+              </Link>
+            </div>
 
-          <div className="auth-divider" aria-hidden="true">
-            <span>or</span>
-          </div>
+            <button
+              type="submit"
+              className="btn-primary auth-submit"
+              disabled={loading}
+            >
+              {loading ? "Signing in…" : "Sign in"}
+              {!loading && <Icon name="right" className="icon" />}
+            </button>
 
-          <button
-            type="button"
-            className="btn-secondary auth-google"
-            onClick={handleGoogleLogin}
-            disabled={loading}
-          >
-            <span aria-hidden="true">G</span> Sign in with Google
-          </button>
-        </form>
+            <div className="auth-divider" aria-hidden="true">
+              <span>or</span>
+            </div>
 
-        <footer className="auth-foot">
-          Don’t have an account? <Link to="/register">Create one</Link>
-        </footer>
+            <button
+              type="button"
+              className="btn-secondary auth-google"
+              onClick={handleGoogleLogin}
+              disabled={loading}
+            >
+              <span aria-hidden="true">G</span> Sign in with Google
+            </button>
+          </form>
+
+          <footer className="auth-foot">
+            New to Common Ground? <Link to="/register">Create an account</Link>
+          </footer>
+        </div>
       </div>
     </main>
   );
