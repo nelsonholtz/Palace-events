@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { auth, db } from "../firebase/firebase";
 import {
@@ -10,6 +10,7 @@ import {
 import { isUserStaff } from "../utils/userRoles";
 import { Icon, Flower } from "../components/icons/Icons";
 import { GENRE_ORDER, genreLabel, getGenreColour } from "../utils/eventColours";
+import DateTimePicker from "../components/DateTimePicker";
 import "../css/CreateEventPage.css";
 
 const parseLocalDateTime = (value) => (value ? new Date(value) : null);
@@ -24,7 +25,19 @@ export default function CreateEventPage() {
   const [link, setLink] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [genreOpen, setGenreOpen] = useState(false);
+  const genreRef = useRef(null);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (genreRef.current && !genreRef.current.contains(e.target)) {
+        setGenreOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -98,13 +111,6 @@ export default function CreateEventPage() {
               Add it to the community calendar. Only staff can create events.
             </p>
           </div>
-          <button
-            type="button"
-            className="btn-secondary"
-            onClick={() => navigate(-1)}
-          >
-            <Icon name="left" className="icon" /> Back
-          </button>
         </header>
 
         <form onSubmit={handleSubmit} className="create-form" noValidate>
@@ -136,31 +142,27 @@ export default function CreateEventPage() {
 
           <div className="field-row">
             <div className="field">
-              <label className="field-label" htmlFor="ev-start">
+              <span className="field-label">
                 Start <span className="req">*</span>
-              </label>
-              <input
+              </span>
+              <DateTimePicker
                 id="ev-start"
-                type="datetime-local"
-                className="field-input"
                 value={start}
-                onChange={(e) => setStart(e.target.value)}
-                required
+                onChange={setStart}
                 disabled={loading}
+                placeholder="Pick start date & time"
               />
             </div>
             <div className="field">
-              <label className="field-label" htmlFor="ev-end">
+              <span className="field-label">
                 End <span className="req">*</span>
-              </label>
-              <input
+              </span>
+              <DateTimePicker
                 id="ev-end"
-                type="datetime-local"
-                className="field-input"
                 value={end}
-                onChange={(e) => setEnd(e.target.value)}
-                required
+                onChange={setEnd}
                 disabled={loading}
+                placeholder="Pick end date & time"
               />
             </div>
           </div>
@@ -184,50 +186,56 @@ export default function CreateEventPage() {
             <label className="field-label" htmlFor="ev-genre">
               Genre
             </label>
-            <div
-              className="genre-picker"
-              role="radiogroup"
-              aria-label="Event genre"
-            >
-              {GENRE_ORDER.map((g) => {
-                const c = getGenreColour(g);
-                const active = genre === g;
-                return (
-                  <button
-                    key={g}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    className={`genre-option ${active ? "active" : ""}`}
-                    onClick={() => setGenre(g)}
-                    disabled={loading}
-                    style={
-                      active
-                        ? {
-                            background: c.chipBg,
-                            color: c.chipText,
-                            borderColor: c.border,
-                          }
-                        : undefined
-                    }
-                  >
-                    <span
-                      className="genre-option-dot"
-                      style={{ background: c.dot }}
-                    />
-                    {genreLabel(g)}
-                  </button>
-                );
-              })}
+            <div className="genre-filter" ref={genreRef}>
+              <button
+                type="button"
+                id="ev-genre"
+                className="genre-filter-trigger"
+                aria-haspopup="listbox"
+                aria-expanded={genreOpen}
+                onClick={() => setGenreOpen((v) => !v)}
+                disabled={loading}
+              >
+                <span
+                  className="genre-filter-dot"
+                  style={{ background: colour.dot }}
+                />
+                <span className="genre-filter-label">{genreLabel(genre)}</span>
+                <Icon name="down" className="genre-filter-caret" />
+              </button>
+
+              {genreOpen && (
+                <ul className="genre-filter-menu" role="listbox">
+                  {GENRE_ORDER.map((g) => {
+                    const c = getGenreColour(g);
+                    const active = genre === g;
+                    return (
+                      <li key={g}>
+                        <button
+                          type="button"
+                          role="option"
+                          aria-selected={active}
+                          className={`genre-filter-option ${active ? "active" : ""}`}
+                          onClick={() => {
+                            setGenre(g);
+                            setGenreOpen(false);
+                          }}
+                        >
+                          <span
+                            className="genre-filter-dot"
+                            style={{ background: c.dot }}
+                          />
+                          {genreLabel(g)}
+                          {active && (
+                            <Icon name="check" className="genre-filter-check" />
+                          )}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
             </div>
-            <input type="hidden" id="ev-genre" value={genre} readOnly />
-            <span
-              className="genre-preview"
-              style={{ background: colour.chipBg, color: colour.chipText }}
-              aria-hidden="true"
-            >
-              Preview: {genreLabel(genre)}
-            </span>
           </div>
 
           <div className="field">

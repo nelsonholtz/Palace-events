@@ -18,6 +18,7 @@ const paths = {
   left: <path d="m15 18-6-6 6-6" />,
   right: <path d="m9 18 6-6-6-6" />,
   arrow: <path d="M4 12h15m-6-6 6 6-6 6" />,
+  down: <path d="m6 9 6 6 6-6" />,
   grid: (
     <>
       <rect x="3" y="3" width="7" height="7" rx="1" />
