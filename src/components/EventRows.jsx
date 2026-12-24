@@ -2,10 +2,9 @@ import React from "react";
 import { Icon } from "./icons/Icons";
 import { getGenreColour, genreLabel } from "../utils/eventColours";
 
-const fmtDay = (date) =>
-  date
-    ? date.toLocaleDateString("en-US", { month: "short", day: "numeric" })
-    : "";
+// CHANGED: month only (was month + day) — fixes "Dec 23 / 23"
+const fmtMonth = (date) =>
+  date ? date.toLocaleDateString("en-US", { month: "short" }) : "";
 const fmtNum = (date) => (date ? date.getDate() : "");
 const fmtTime = (date) =>
   date
@@ -29,7 +28,7 @@ export default function EventRows({ events, onOpen, savedIds }) {
                 className="event-row-date"
                 style={{ background: colour.chipBg, color: colour.chipText }}
               >
-                <span className="event-row-month">{fmtDay(event.start)}</span>
+                <span className="event-row-month">{fmtMonth(event.start)}</span>
                 <span className="event-row-day">{fmtNum(event.start)}</span>
               </span>
               <span className="event-row-body">

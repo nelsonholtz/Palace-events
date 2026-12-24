@@ -132,12 +132,12 @@ export default function CalendarPage() {
 
   return (
     <main className="wrap calendar-page">
-      {/* HERO — full width of the calendar page, sits above the grid */}
+      {/* HERO */}
       <section className="hero" aria-labelledby="welcome-title">
         <Flower className="hero-flower" />
         <div className="hero-content">
           <span className="hero-kicker">
-            <Icon name="spark" className="icon" /> The neighborhood calendar
+            <Icon name="spark" className="icon" /> The Neighborhood Calendar
           </span>
           <h1 id="welcome-title">
             Good things
@@ -153,11 +153,16 @@ export default function CalendarPage() {
       <div className="calendar-layout">
         {/* MAIN */}
         <section className="calendar-main" aria-labelledby="calendar-title">
+          {/* CHANGED: removed "Find a reason to get together." line */}
           <div className="calendar-main-head">
             <div>
-              <h2 id="calendar-title">Community calendar</h2>
-              <p className="muted">Find a reason to get together.</p>
+              <h2 id="calendar-title">Community Calendar</h2>
             </div>
+          </div>
+
+          {/* CHANGED: filter + view toggle share one row, toggle pushed right */}
+          <div className="filter-row">
+            <GenreFilter value={genreFilter} onChange={setGenreFilter} />
             <div
               role="group"
               aria-label="Calendar view"
@@ -180,10 +185,6 @@ export default function CalendarPage() {
                 <Icon name="list" className="icon" /> List
               </button>
             </div>
-          </div>
-
-          <div className="filter-row">
-            <GenreFilter value={genreFilter} onChange={setGenreFilter} />
           </div>
 
           <div className="calendar-shell">
@@ -333,9 +334,10 @@ export default function CalendarPage() {
               <span className="aside-icon">
                 <Icon name="calendar" />
               </span>
-              <h2>Coming up</h2>
+              <h2>Coming Up</h2>
             </div>
-            <p className="muted">A few good things around the corner.</p>
+            {/* CHANGED: removed subtitle, added divider instead */}
+            <hr className="aside-divider" />
             {upcoming.length ? (
               <EventRows
                 events={upcoming}

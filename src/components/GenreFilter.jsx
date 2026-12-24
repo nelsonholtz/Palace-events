@@ -30,7 +30,7 @@ export default function GenreFilter({ value, onChange }) {
   };
 
   const currentColour = value === ALL ? null : getGenreColour(value);
-  const currentLabel = value === ALL ? "All events" : genreLabel(value);
+  const currentLabel = value === ALL ? "All Events" : genreLabel(value);
 
   return (
     <div className="genre-filter" ref={rootRef}>
@@ -69,7 +69,7 @@ export default function GenreFilter({ value, onChange }) {
               onClick={() => select(ALL)}
             >
               <span className="genre-filter-dot genre-filter-dot-all" />
-              <span>All events</span>
+              <span>All Events</span>
               {value === ALL && (
                 <Icon name="check" className="icon genre-filter-check" />
               )}

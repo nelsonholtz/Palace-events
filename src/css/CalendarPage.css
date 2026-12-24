@@ -68,9 +68,9 @@
 .hero h1 {
   font-family: var(--font-display);
   font-size: clamp(40px, 6vw, 72px);
-  line-height: 0.99;
+  line-height: 1.02;
   font-weight: 600;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.01em;
   color: #432748;
   margin: 0;
 }
@@ -115,6 +115,7 @@
 .calendar-main-head h2 {
   font-size: 34px;
   line-height: 1.1;
+  letter-spacing: 0.01em;
 }
 @media (min-width: 640px) {
   .calendar-main-head h2 {
@@ -161,8 +162,12 @@
 .filter-row {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
   margin-bottom: 16px;
+}
+.filter-row .view-toggle {
+  margin-left: auto;
 }
 
 .genre-filter {
@@ -283,6 +288,7 @@
   font-size: 24px;
   font-weight: 600;
   margin: 0;
+  letter-spacing: 0.01em;
 }
 @media (min-width: 640px) {
   .calendar-shell-head h3 {
@@ -513,6 +519,7 @@
   font-weight: 600;
   line-height: 1;
   margin-top: 4px;
+  letter-spacing: 0.01em;
 }
 .event-row-body {
   min-width: 0;
@@ -576,9 +583,15 @@
   font-size: 27px;
   line-height: 1;
   margin: 0;
+  letter-spacing: 0.01em;
 }
 .aside-card > p {
   margin: 8px 0 0;
+}
+.aside-divider {
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: 12px 0 4px;
 }
 .link-btn {
   display: inline-flex;
@@ -652,6 +665,7 @@
   font-size: 30px;
   line-height: 1.15;
   margin: 0 0 8px;
+  letter-spacing: 0.01em;
 }
 @media (min-width: 640px) {
   .event-dialog-title {
