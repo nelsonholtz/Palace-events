@@ -63,9 +63,16 @@
   letter-spacing: -0.035em;
   margin: 0;
 }
-.profile-head .muted {
-  margin: 6px 0 0;
-  font-size: 14px;
+
+/* Title + logout button on the same row */
+.profile-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.profile-logout-btn {
+  flex-shrink: 0;
 }
 
 /* Combined profile card — matches .auth-card */
@@ -125,32 +132,6 @@
   letter-spacing: -0.02em;
   margin: 0;
   line-height: 1.2;
-}
-.identity-logout {
-  border: none;
-  background: transparent;
-  padding: 0;
-  font-family: inherit;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--muted);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
-  transition: color 0.15s ease;
-}
-.identity-logout:hover:not(:disabled) {
-  color: #8a2f3b;
-}
-.identity-logout:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-.identity-email {
-  margin: 4px 0 0;
-  font-size: 13px;
-  color: var(--muted);
-  overflow-wrap: anywhere;
 }
 .identity-stats {
   display: flex;

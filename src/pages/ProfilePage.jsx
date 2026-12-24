@@ -196,10 +196,16 @@ export default function ProfilePage() {
             <span className="profile-kicker">
               <Icon name="spark" className="icon" /> Your account
             </span>
-            <h1>My profile</h1>
-            <p className="muted">
-              Everything you’re attending, all in one place.
-            </p>
+            <div className="profile-title-row">
+              <h1>My profile</h1>
+              <button
+                type="button"
+                className="btn-secondary profile-logout-btn"
+                onClick={handleLogout}
+              >
+                Log out
+              </button>
+            </div>
           </div>
         </header>
 
@@ -221,15 +227,7 @@ export default function ProfilePage() {
             <div className="identity-text">
               <div className="identity-name-row">
                 <h2>{displayName}</h2>
-                <button
-                  type="button"
-                  className="identity-logout"
-                  onClick={handleLogout}
-                >
-                  Log out
-                </button>
               </div>
-              <p className="identity-email">{user.email}</p>
             </div>
             <div className="identity-stats">
               <div className="stat">
