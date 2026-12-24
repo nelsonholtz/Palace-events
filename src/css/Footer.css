@@ -76,7 +76,7 @@
   font-family: var(--font-display);
   font-size: 24px;
   font-weight: 700;
-  letter-spacing: -0.05em;
+  letter-spacing: 0.04em;
   line-height: 1;
 }
 .site-footer-logo-dot {

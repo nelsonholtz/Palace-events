@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../../contexts/authContext";
 import { useState, useEffect } from "react";
 import { Icon, Flower } from "../icons/Icons";
@@ -47,9 +47,24 @@ export default function Header() {
         {!isMobile && (
           <nav aria-label="Main" className="site-nav">
             {navItems.map(({ to, label, icon }) => (
-              <Link key={to} to={to} className="site-nav-link">
-                <Icon name={icon} className="icon" /> {label}
-              </Link>
+              <NavLink
+                key={to}
+                to={to}
+                end={to === "/"}
+                className={({ isActive }) =>
+                  `site-nav-link${isActive ? " active" : ""}`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <Icon
+                      name={icon}
+                      className={`icon${isActive ? " icon-active" : ""}`}
+                    />{" "}
+                    {label}
+                  </>
+                )}
+              </NavLink>
             ))}
           </nav>
         )}
@@ -59,18 +74,13 @@ export default function Header() {
             <>
               {isStaff && (
                 <Link to="/create-event" className="btn-primary">
-                  <Icon name="plus" className="icon" /> Create an event
+                  <Icon name="plus" className="icon" /> Create Event
                 </Link>
               )}
               {!currentUser && (
-                <>
-                  <Link to="/login" className="btn-secondary">
-                    <Icon name="user" className="icon" /> Sign in
-                  </Link>
-                  <Link to="/register" className="btn-primary">
-                    Register
-                  </Link>
-                </>
+                <Link to="/login" className="btn-primary">
+                  <Icon name="user" className="icon" /> Sign in
+                </Link>
               )}
             </>
           )}
@@ -103,27 +113,19 @@ export default function Header() {
                   {isStaff && (
                     <button
                       onClick={() => handleNavigation("/create-event")}
-                      className="mobile-menu-btn mobile-menu-primary"
+                      className="mobile-menu-btn"
                     >
-                      <Icon name="plus" className="icon" /> Create an event
+                      <Icon name="plus" className="icon" /> Create Event
                     </button>
                   )}
 
                   {!currentUser && (
-                    <>
-                      <button
-                        onClick={() => handleNavigation("/login")}
-                        className="mobile-menu-btn"
-                      >
-                        <Icon name="user" className="icon" /> Sign in
-                      </button>
-                      <button
-                        onClick={() => handleNavigation("/register")}
-                        className="mobile-menu-btn mobile-menu-primary"
-                      >
-                        Register
-                      </button>
-                    </>
+                    <button
+                      onClick={() => handleNavigation("/login")}
+                      className="mobile-menu-btn"
+                    >
+                      <Icon name="user" className="icon" /> Sign in
+                    </button>
                   )}
                 </div>
               )}

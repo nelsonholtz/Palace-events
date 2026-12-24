@@ -35,7 +35,7 @@
   font-family: var(--font-display);
   font-size: 26px;
   font-weight: 700;
-  letter-spacing: -0.06em;
+  letter-spacing: -0.02em;
   line-height: 1;
   color: var(--plum);
 }
@@ -67,6 +67,15 @@
 .site-nav-link .icon {
   width: 18px;
   height: 18px;
+}
+
+/* Active page state: bold label + heavier icon stroke, no fill, no background */
+.site-nav-link.active {
+  color: var(--plum);
+  font-weight: 800;
+}
+.site-nav-link.active .icon {
+  stroke-width: 2.6;
 }
 
 .site-actions {
@@ -145,17 +154,6 @@
   width: 18px;
   height: 18px;
   color: var(--plum);
-}
-.mobile-menu-primary {
-  background: var(--plum);
-  color: #fff;
-  margin-top: 4px;
-}
-.mobile-menu-primary:hover {
-  background: var(--plum-soft);
-}
-.mobile-menu-primary .icon {
-  color: #fff;
 }
 
 @media (max-width: 768px) {

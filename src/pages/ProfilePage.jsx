@@ -197,7 +197,7 @@ export default function ProfilePage() {
               <Icon name="spark" className="icon" /> Your account
             </span>
             <div className="profile-title-row">
-              <h1>My profile</h1>
+              <h1>My Profile</h1>
               <button
                 type="button"
                 className="btn-secondary profile-logout-btn"
@@ -275,7 +275,7 @@ export default function ProfilePage() {
                   className="btn-secondary profile-inline-empty-btn"
                   onClick={() => navigate("/")}
                 >
-                  <Icon name="calendar" className="icon" /> Browse events
+                  <Icon name="calendar" className="icon" /> Browse Events
                 </button>
               </div>
             ) : (

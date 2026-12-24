@@ -106,10 +106,8 @@ export default function CreateEventPage() {
             <span className="create-kicker">
               <Icon name="spark" className="icon" /> New event
             </span>
-            <h1>Create an event</h1>
-            <p className="muted">
-              Add it to the community calendar. Only staff can create events.
-            </p>
+            <h1>Create Event</h1>
+            <p className="muted"></p>
           </div>
         </header>
 
@@ -285,7 +283,7 @@ export default function CreateEventPage() {
                 </>
               ) : (
                 <>
-                  <Icon name="plus" className="icon" /> Create event
+                  <Icon name="plus" className="icon" /> Create Event
                 </>
               )}
             </button>
