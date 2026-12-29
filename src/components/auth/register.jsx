@@ -254,14 +254,14 @@ const Register = () => {
             </div>
 
             <details className="auth-staff">
-              <summary>I have a staff code</summary>
+              <summary>I have a staff code (demo code: PALACE123)</summary>
               <div className="auth-field">
                 <label htmlFor="reg-staff">Staff code</label>
                 <div className="auth-password">
                   <input
                     id="reg-staff"
                     type={showStaffCode ? "text" : "password"}
-                    placeholder="Optional"
+                    placeholder="Demo code: PALACE123"
                     value={staffCode}
                     onChange={(e) => setStaffCode(e.target.value)}
                     disabled={loading}
@@ -277,9 +277,6 @@ const Register = () => {
                     {showStaffCode ? "Hide" : "Show"}
                   </button>
                 </div>
-                <p className="auth-hint">
-                  Staff members can create events for the community.
-                </p>
               </div>
             </details>
 
