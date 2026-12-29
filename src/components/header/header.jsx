@@ -74,7 +74,7 @@ export default function Header() {
             <>
               {isStaff && (
                 <Link to="/create-event" className="btn-primary">
-                  <Icon name="plus" className="icon" /> Create Event
+                  Create Event
                 </Link>
               )}
               {!currentUser && (

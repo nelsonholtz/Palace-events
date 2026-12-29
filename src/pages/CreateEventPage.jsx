@@ -282,9 +282,7 @@ export default function CreateEventPage() {
                   Creating…
                 </>
               ) : (
-                <>
-                  <Icon name="plus" className="icon" /> Create Event
-                </>
+                <>Create Event</>
               )}
             </button>
           </div>
