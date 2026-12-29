@@ -116,6 +116,7 @@
   font-size: 34px;
   line-height: 1.1;
   letter-spacing: 0.01em;
+  font-weight: 600;
 }
 @media (min-width: 640px) {
   .calendar-main-head h2 {

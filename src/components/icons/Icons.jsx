@@ -77,3 +77,94 @@ export function Flower({ className = "icon" }) {
     </svg>
   );
 }
+
+export function ProfileAvatar({ className = "icon" }) {
+  return (
+    <svg
+      aria-hidden="true"
+      className={className}
+      viewBox="0 0 120 120"
+      fill="none"
+    >
+      <defs>
+        <clipPath id="profile-avatar-clip">
+          <circle cx="60" cy="60" r="53" />
+        </clipPath>
+      </defs>
+
+      {/* Background */}
+      <circle cx="60" cy="60" r="58" fill="#fdfbf7" />
+      <circle cx="60" cy="60" r="53" fill="#f3dfc6" />
+
+      <g clipPath="url(#profile-avatar-clip)">
+        {/* Body */}
+        <path
+          d="M10 120C12 99 30 92 46 92H74C90 92 108 99 110 120Z"
+          fill="#7c519e"
+        />
+
+        {/* Neck */}
+        <path d="M49 78H71V99H49Z" fill="#a96b49" />
+
+        {/* Ears */}
+        <ellipse cx="34" cy="59" rx="6" ry="8" fill="#a96b49" />
+        <ellipse cx="86" cy="59" rx="6" ry="8" fill="#a96b49" />
+
+        {/* Round face */}
+        <path
+          d="M36 56
+          C36 35 45 26 60 26
+          C75 26 84 35 84 56
+          C84 76 74 88 60 88
+          C46 88 36 76 36 56Z"
+          fill="#a96b49"
+        />
+
+        {/* Short rounded hair — nudged slightly higher */}
+        <path
+          d="M35 58
+          C33 40 42 22 60 22
+          C78 22 87 40 85 58
+          C82 51 79 45 73 41
+          C66 36 54 36 47 41
+          C41 45 38 51 35 58Z"
+          fill="#30232a"
+        />
+
+        {/* Eyebrows */}
+        <path
+          d="M44 54C46.5 53 50 53 52.5 54"
+          stroke="#30232a"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+        <path
+          d="M67.5 54C70 53 73.5 53 76 54"
+          stroke="#30232a"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+
+        {/* Eyes */}
+        <ellipse cx="49" cy="61" rx="2.5" ry="3" fill="#30232a" />
+        <ellipse cx="71" cy="61" rx="2.5" ry="3" fill="#30232a" />
+
+        {/* Nose */}
+        <path
+          d="M60 63V70"
+          stroke="#784831"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+
+        {/* Mouth */}
+        <path
+          d="M53 77C57 80 63 80 67 77"
+          stroke="#784831"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+      </g>
+    </svg>
+  );
+}

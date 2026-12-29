@@ -12,7 +12,7 @@ import { onAuthStateChanged } from "firebase/auth";
 import { useAuth } from "../contexts/authContext";
 import SimpleModal from "../components/SimpleModal";
 import ProfileEventCard from "../components/ProfileEventCard";
-import { Icon, Flower } from "../components/icons/Icons";
+import { Icon, Flower, ProfileAvatar } from "../components/icons/Icons";
 import SeedPanel from "../components/SeedPanel";
 import "../css/ProfilePage.css";
 
@@ -171,10 +171,6 @@ export default function ProfilePage() {
   }
 
   const displayName = user.displayName || "Neighbor";
-  const initial =
-    displayName.charAt(0).toUpperCase() ||
-    user.email?.charAt(0).toUpperCase() ||
-    "?";
   const upcoming = userEvents.filter((e) => e.start && e.start >= new Date());
   const past = userEvents.filter((e) => e.start && e.start < new Date());
 
@@ -199,11 +195,7 @@ export default function ProfilePage() {
           </span>
           <div className="profile-hero-row">
             <div className="profile-hero-avatar" aria-hidden="true">
-              {user.photoURL ? (
-                <img src={user.photoURL} alt="" />
-              ) : (
-                <span>{initial}</span>
-              )}
+              <ProfileAvatar className="profile-hero-avatar-svg" />
             </div>
             <div className="profile-hero-text">
               <div className="profile-hero-name-row">
@@ -216,13 +208,15 @@ export default function ProfilePage() {
                   Log out
                 </button>
               </div>
-              <div className="profile-hero-stats">
-                <span>
-                  <strong>{upcoming.length}</strong> Upcoming
+              <div className="profile-hero-neighborhood">
+                <span className="profile-hero-neighborhood-label">
+                  <Icon name="pin" className="icon" />
+                  Neukölln neighborhood
                 </span>
-                <span>
-                  <strong>{past.length}</strong> Past
-                </span>
+                <p className="profile-hero-neighborhood-text">
+                  Into community suppers, garden days, and anything with a good
+                  cup of coffee.
+                </p>
               </div>
             </div>
           </div>
@@ -232,11 +226,6 @@ export default function ProfilePage() {
         <section className="profile-events" aria-labelledby="events-title">
           <div className="profile-events-head">
             <h2 id="events-title">My Events</h2>
-            <span className="profile-saved-pill">
-              <Icon name="bookmark" className="icon" />
-              {userEvents.length} saved event
-              {userEvents.length === 1 ? "" : "s"}
-            </span>
           </div>
 
           {/* Upcoming */}
