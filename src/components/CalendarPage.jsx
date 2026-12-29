@@ -145,7 +145,7 @@ export default function CalendarPage() {
           </h1>
           <p>
             Find out what’s happening nearby, make a plan, and get to know your
-            neighbors.
+            neighbours.
           </p>
         </div>
       </section>

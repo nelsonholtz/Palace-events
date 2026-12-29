@@ -1,0 +1,324 @@
+/* ============================================================
+   Profile event card — spacious, expands like EventDialog
+   Themeable via CSS vars set on .profile-event-card:
+     --genre-bg, --genre-text, --genre-border, --genre-dot
+   ============================================================ */
+
+.profile-event-card {
+  --genre-bg: #f6edf9;
+  --genre-text: var(--plum);
+  --genre-border: #e6d6ee;
+  --genre-dot: var(--plum);
+
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  transition:
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
+}
+.profile-event-card:hover {
+  border-color: #d9c8e6;
+  box-shadow: var(--shadow-md);
+}
+
+/* ---------- Coloured header band ---------- */
+.profile-event-band {
+  min-height: 34px;
+  background: var(--genre-bg);
+  border-bottom: 1px solid var(--genre-border);
+}
+@media (min-width: 640px) {
+  .profile-event-band {
+    min-height: 44px;
+  }
+}
+
+/* ---------- Summary row: date badge + title/meta + toggle ---------- */
+.profile-event-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 16px;
+  min-width: 0;
+}
+@media (min-width: 640px) {
+  .profile-event-summary {
+    gap: 20px;
+    padding: 22px 24px;
+  }
+}
+
+.profile-event-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 58px;
+  border-radius: 14px;
+  border: 1px solid var(--genre-border);
+  flex-shrink: 0;
+}
+@media (min-width: 640px) {
+  .profile-event-date {
+    width: 60px;
+    height: 66px;
+  }
+}
+.profile-event-month {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+.profile-event-day {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+  margin-top: 3px;
+}
+
+/* Text block: title + meta line */
+.profile-event-text {
+  flex: 1;
+  min-width: 0;
+}
+.profile-event-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  margin: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+@media (min-width: 640px) {
+  .profile-event-title {
+    font-size: 20px;
+  }
+}
+
+.profile-event-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.4;
+  min-width: 0;
+}
+.profile-event-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.profile-event-meta .icon {
+  width: 15px;
+  height: 15px;
+  color: var(--genre-text);
+  flex-shrink: 0;
+}
+
+.profile-event-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--genre-border);
+  background: #fff;
+  color: var(--genre-text);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.15s ease;
+}
+.profile-event-toggle:hover {
+  background: var(--genre-bg);
+}
+.profile-event-toggle .icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  display: block;
+}
+
+/* ---------- Expanded body — mirrors EventDialog body ---------- */
+.profile-event-expanded {
+  padding: 0 16px 20px;
+  min-width: 0;
+}
+@media (min-width: 640px) {
+  .profile-event-expanded {
+    padding: 0 24px 24px;
+  }
+}
+
+/* Facts panel — same as .event-dialog-facts */
+.profile-event-facts {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 18px;
+  padding: 18px;
+  border-radius: var(--radius-md);
+  background: var(--genre-bg);
+  border: 1px solid var(--genre-border);
+  font-size: 14px;
+  color: var(--ink);
+  min-width: 0;
+}
+@media (min-width: 640px) {
+  .profile-event-facts {
+    padding: 22px;
+  }
+}
+.profile-event-fact {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.45;
+  min-width: 0;
+}
+.profile-event-fact > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.profile-event-fact .icon {
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  color: var(--genre-text);
+  flex-shrink: 0;
+}
+.profile-event-fact--desc {
+  padding-top: 14px;
+  border-top: 1px dashed var(--genre-border);
+  color: var(--ink);
+}
+.profile-event-fact--desc span {
+  white-space: pre-wrap;
+  line-height: 1.6;
+}
+
+.profile-event-empty {
+  margin: 0 0 18px;
+  font-size: 14px;
+  font-style: italic;
+  color: var(--muted);
+}
+
+/* Expanded footer — genre chip bottom-left, Remove bottom-right */
+.profile-event-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.profile-event-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 6px 12px;
+  background: var(--genre-bg);
+  border: 1px solid var(--genre-border);
+  color: var(--genre-text);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.profile-event-chip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--genre-dot);
+  flex-shrink: 0;
+}
+
+.profile-event-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid #8a2f3b;
+  background: #8a2f3b;
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-left: auto;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+.profile-event-remove:hover:not(:disabled) {
+  background: #6f2530;
+  border-color: #6f2530;
+}
+.profile-event-remove:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 640px) {
+  .profile-event-band {
+    min-height: 28px;
+  }
+  .profile-event-summary {
+    gap: 12px;
+    padding: 16px 14px;
+  }
+  .profile-event-title {
+    font-size: 16px;
+  }
+  .profile-event-toggle {
+    min-height: 34px;
+    padding: 0 10px;
+    font-size: 12px;
+  }
+  .profile-event-expanded {
+    padding: 0 14px 16px;
+  }
+  .profile-event-facts {
+    padding: 14px;
+  }
+  .profile-event-footer {
+    gap: 10px;
+    padding-top: 16px;
+  }
+  .profile-event-remove {
+    min-height: 34px;
+    padding: 0 14px;
+    font-size: 12px;
+  }
+}

@@ -128,7 +128,7 @@ const Register = () => {
               <br />
               your
               <br />
-              neighbors.
+              neighbours.
             </h2>
             <p className="auth-side-text">
               Good plans start here, from a quick coffee to a neighborhood

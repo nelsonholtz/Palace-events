@@ -191,58 +191,53 @@ export default function ProfilePage() {
           onButtonClick={handleModalButtonClick}
         />
 
-        <header className="profile-head">
-          <div>
-            <span className="profile-kicker">
-              <Icon name="spark" className="icon" /> Your account
-            </span>
-            <div className="profile-title-row">
-              <h1>My Profile</h1>
-              <button
-                type="button"
-                className="btn-secondary profile-logout-btn"
-                onClick={handleLogout}
-              >
-                Log out
-              </button>
-            </div>
-          </div>
-        </header>
-
-        {/* One combined card: identity + upcoming + past */}
-        <section className="profile-card" aria-label="Profile and events">
-          <div className="auth-brand" aria-hidden="true">
-            <Flower className="auth-brand-flower" />
-          </div>
-
-          {/* Identity row */}
-          <div className="profile-card-identity">
-            <div className="identity-avatar" aria-hidden="true">
+        {/* Figma-style profile hero — no back link, smaller name, logout right of name */}
+        <section className="profile-hero" aria-labelledby="profile-name">
+          <Flower className="profile-hero-flower" aria-hidden="true" />
+          <span className="profile-kicker">
+            <Icon name="spark" className="icon" /> Your account
+          </span>
+          <div className="profile-hero-row">
+            <div className="profile-hero-avatar" aria-hidden="true">
               {user.photoURL ? (
                 <img src={user.photoURL} alt="" />
               ) : (
                 <span>{initial}</span>
               )}
             </div>
-            <div className="identity-text">
-              <div className="identity-name-row">
-                <h2>{displayName}</h2>
+            <div className="profile-hero-text">
+              <div className="profile-hero-name-row">
+                <h1 id="profile-name">{displayName}</h1>
+                <button
+                  type="button"
+                  className="btn-secondary profile-logout-btn"
+                  onClick={handleLogout}
+                >
+                  Log out
+                </button>
               </div>
-            </div>
-            <div className="identity-stats">
-              <div className="stat">
-                <span className="stat-value">{upcoming.length}</span>
-                <span className="stat-label">Upcoming</span>
-              </div>
-              <div className="stat">
-                <span className="stat-value">{past.length}</span>
-                <span className="stat-label">Past</span>
+              <div className="profile-hero-stats">
+                <span>
+                  <strong>{upcoming.length}</strong> Upcoming
+                </span>
+                <span>
+                  <strong>{past.length}</strong> Past
+                </span>
               </div>
             </div>
           </div>
+        </section>
 
-          {/* Divider between identity and events */}
-          <div className="profile-card-divider" aria-hidden="true" />
+        {/* Events section — no subtitle */}
+        <section className="profile-events" aria-labelledby="events-title">
+          <div className="profile-events-head">
+            <h2 id="events-title">My Events</h2>
+            <span className="profile-saved-pill">
+              <Icon name="bookmark" className="icon" />
+              {userEvents.length} saved event
+              {userEvents.length === 1 ? "" : "s"}
+            </span>
+          </div>
 
           {/* Upcoming */}
           <div className="profile-card-section">

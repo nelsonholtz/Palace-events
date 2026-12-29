@@ -1,6 +1,21 @@
 import React, { useState } from "react";
 import { Icon } from "./icons/Icons";
 import { getGenreColour, genreLabel } from "../utils/eventColours";
+import "../css/ProfileEventCard.css";
+
+const fmtLong = (date) =>
+  date
+    ? date.toLocaleDateString("en-US", {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        year: "numeric",
+      })
+    : "";
+const fmtTime = (date) =>
+  date
+    ? date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    : "";
 
 export default function ProfileEventCard({
   event,
@@ -20,28 +35,20 @@ export default function ProfileEventCard({
     }
   };
 
-  const dateLine = event.start
-    ? event.start.toLocaleDateString("en-US", {
-        weekday: "short",
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-      })
-    : "Date TBD";
-
-  const timeLine = event.start
-    ? event.start.toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      }) +
-      (event.end && event.end.toDateString() === event.start.toDateString()
-        ? ` – ${event.end.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
-        : "")
-    : "";
+  const themeStyle = {
+    "--genre-bg": colour.background,
+    "--genre-text": colour.text,
+    "--genre-border": colour.border,
+    "--genre-dot": colour.dot,
+  };
 
   return (
-    <article className="profile-event-card">
-      <div className="profile-event-top">
+    <article className="profile-event-card" style={themeStyle}>
+      {/* Coloured header band */}
+      <div className="profile-event-band" aria-hidden="true" />
+
+      {/* Summary row: date badge + title (+ meta when collapsed) + toggle */}
+      <div className="profile-event-summary">
         <span
           className="profile-event-date"
           style={{ background: colour.chipBg, color: colour.chipText }}
@@ -56,42 +63,22 @@ export default function ProfileEventCard({
           </span>
         </span>
 
-        <div className="profile-event-body">
-          <h3>{event.title}</h3>
-          <p className="profile-event-meta">
-            <Icon name="calendar" className="icon" /> {dateLine}
-            {timeLine ? (
-              <>
-                <span aria-hidden="true"> · </span>
-                <Icon name="clock" className="icon" /> {timeLine}
-              </>
-            ) : null}
-          </p>
-          {event.location && (
+        <div className="profile-event-text">
+          <h3 className="profile-event-title">{event.title}</h3>
+          {!isExpanded && (
             <p className="profile-event-meta">
-              <Icon name="pin" className="icon" /> {event.location}
+              <span className="profile-event-meta-item">
+                <Icon name="clock" className="icon" />
+                {fmtTime(event.start)}
+              </span>
+              <span className="profile-event-meta-item">
+                <Icon name="pin" className="icon" />
+                {event.location || "Location TBD"}
+              </span>
             </p>
           )}
-          <span
-            className="profile-event-genre"
-            style={{ background: colour.chipBg, color: colour.chipText }}
-          >
-            {genreLabel(event.genre)}
-          </span>
         </div>
 
-        <button
-          onClick={handleRemoveClick}
-          disabled={isRemoving}
-          className="profile-event-remove"
-          title="Remove RSVP"
-          aria-label={`Remove RSVP for ${event.title}`}
-        >
-          <Icon name="close" className="icon" />
-        </button>
-      </div>
-
-      <div className="profile-event-actions">
         <button
           onClick={() => onToggleDetails(event.id)}
           className="profile-event-toggle"
@@ -102,34 +89,54 @@ export default function ProfileEventCard({
         </button>
       </div>
 
+      {/* Expanded body */}
       {isExpanded && (
         <div className="profile-event-expanded">
-          {event.description && (
-            <div className="profile-event-block">
-              <strong>About this event</strong>
-              <p>{event.description}</p>
-            </div>
-          )}
+          <div className="profile-event-facts">
+            <span className="profile-event-fact">
+              <Icon name="calendar" className="icon" />
+              <span>{fmtLong(event.start)}</span>
+            </span>
+            <span className="profile-event-fact">
+              <Icon name="clock" className="icon" />
+              <span>
+                {fmtTime(event.start)}
+                {event.end ? ` – ${fmtTime(event.end)}` : ""}
+              </span>
+            </span>
+            <span className="profile-event-fact">
+              <Icon name="pin" className="icon" />
+              <span>{event.location || "Location TBD"}</span>
+            </span>
+            {event.description && (
+              <span className="profile-event-fact profile-event-fact--desc">
+                <Icon name="note" className="icon" />
+                <span>{event.description}</span>
+              </span>
+            )}
+          </div>
 
-          {event.link && (
-            <div className="profile-event-block">
-              <strong>More information</strong>
-              <a
-                href={event.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="profile-event-link"
-              >
-                Visit event page ↗
-              </a>
-            </div>
-          )}
-
-          {!event.description && !event.link && (
+          {!event.description && (
             <p className="profile-event-empty">
               No additional information was provided for this event.
             </p>
           )}
+
+          <div className="profile-event-footer">
+            <span className="profile-event-chip">
+              <span className="profile-event-chip-dot" aria-hidden="true" />
+              {genreLabel(event.genre)}
+            </span>
+            <button
+              onClick={handleRemoveClick}
+              disabled={isRemoving}
+              className="profile-event-remove"
+              title="Remove RSVP"
+              aria-label={`Remove RSVP for ${event.title}`}
+            >
+              {isRemoving ? "Removing…" : "Remove"}
+            </button>
+          </div>
         </div>
       )}
     </article>
