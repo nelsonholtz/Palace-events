@@ -311,6 +311,14 @@
     padding: 20px;
     border-radius: 20px;
   }
+  /* Mobile flower: top-right corner, scales with viewport */
+  .profile-hero-flower {
+    top: -20px;
+    right: -20px;
+    bottom: auto;
+    width: clamp(110px, 32vw, 160px);
+    height: clamp(110px, 32vw, 160px);
+  }
   .profile-hero-row {
     gap: 14px;
   }

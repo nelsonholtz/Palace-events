@@ -614,3 +614,16 @@
   width: 16px;
   height: 16px;
 }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 640px) {
+  /* Mobile flower: top-right corner, scales with viewport */
+  .hero-flower {
+    top: -20px;
+    right: -20px;
+    bottom: auto;
+    width: clamp(120px, 36vw, 180px);
+    height: clamp(120px, 36vw, 180px);
+    max-width: 55%;
+  }
+}
