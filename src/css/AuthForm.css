@@ -5,6 +5,8 @@
   place-items: center;
   padding: 40px 16px;
   background: transparent;
+  min-height: calc(100vh - 140px);
+  box-sizing: border-box;
 }
 
 .auth-card {
